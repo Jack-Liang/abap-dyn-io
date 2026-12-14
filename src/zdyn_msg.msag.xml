@@ -1,0 +1,586 @@
+<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_MSAG" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <T100A>
+    <ARBGB>ZDYN_MSG</ARBGB>
+    <MASTERLANG>E</MASTERLANG>
+    <STEXT>dynamic tools service messages</STEXT>
+   </T100A>
+   <T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>500</MSGNR>
+     <TEXT>IV_TABLE is empty</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>501</MSGNR>
+     <TEXT>Invalid IV_MODE &quot;&amp;&quot;, expected M/I/U/D/P</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>502</MSGNR>
+     <TEXT>IV_DATA is empty</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>503</MSGNR>
+     <TEXT>Table &amp; not found or not active</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>504</MSGNR>
+     <TEXT>Table &amp; not writable, tabclass = &amp;</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>505</MSGNR>
+     <TEXT>Policy denied, &amp; is not maintained in &amp;</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>506</MSGNR>
+     <TEXT>Policy denied, &amp; is switched off in &amp;</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>507</MSGNR>
+     <TEXT>Policy denied, &amp; expired on &amp;</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>508</MSGNR>
+     <TEXT>No change authorization for tabu class &amp;</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>509</MSGNR>
+     <TEXT>Too many rows, limit for &amp; is &amp;</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>510</MSGNR>
+     <TEXT>IV_DATA is not valid JSON</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>511</MSGNR>
+     <TEXT>IV_DATA must be a JSON array of row objects or a single row object</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>512</MSGNR>
+     <TEXT>IV_DATA must be JSON; NAME=VALUE; text format is no longer supported</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>513</MSGNR>
+     <TEXT>Row &amp; must be a JSON object (field/value pairs)</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>514</MSGNR>
+     <TEXT>Row &amp; must contain at least one field</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>515</MSGNR>
+     <TEXT>Row &amp; field &amp; must be scalar; nested objects/arrays not supported</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>516</MSGNR>
+     <TEXT>Row &amp; duplicate field &amp;</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>517</MSGNR>
+     <TEXT>Row &amp; has an empty field name</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>518</MSGNR>
+     <TEXT>Row &amp; table &amp; has no field &amp;</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>519</MSGNR>
+     <TEXT>Row &amp; field &amp; value &quot;&amp;&quot; rejected by type</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>520</MSGNR>
+     <TEXT>Row &amp; key field &amp; is empty</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>521</MSGNR>
+     <TEXT>Row &amp; table &amp; has no key field, mode P not possible</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>522</MSGNR>
+     <TEXT>Row &amp; cannot bind work area for &amp;</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>523</MSGNR>
+     <TEXT>Row &amp; select &amp; failed</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>524</MSGNR>
+     <TEXT>Row &amp; no row in &amp; where &amp;</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>525</MSGNR>
+     <TEXT>Row &amp; update &amp; failed</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>526</MSGNR>
+     <TEXT>Row &amp; update &amp; failed, sy-subrc = &amp;</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>527</MSGNR>
+     <TEXT>Write &amp; failed, sy-subrc = &amp;, rolled back</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>528</MSGNR>
+     <TEXT>Runtime error on write &amp;</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>529</MSGNR>
+     <TEXT>Build row type of &amp; failed</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>530</MSGNR>
+     <TEXT>No valid data row parsed</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>531</MSGNR>
+     <TEXT>Dry run, &amp; row(s) parsed, nothing written</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>532</MSGNR>
+     <TEXT>&amp; mode P, &amp; row(s) patched</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>533</MSGNR>
+     <TEXT>&amp; mode &amp;, &amp; row(s) submitted, some skipped/not found</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>534</MSGNR>
+     <TEXT>&amp; mode &amp;, &amp; row(s)</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>600</MSGNR>
+     <TEXT>Query table name must not be empty</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>601</MSGNR>
+     <TEXT>Table &amp; does not exist or is not active</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>602</MSGNR>
+     <TEXT>Field &amp; does not belong to table &amp;</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>603</MSGNR>
+     <TEXT>Failed to create field-subset structure: &amp;</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>604</MSGNR>
+     <TEXT>Data select failed on table &amp;: &amp;</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>605</MSGNR>
+     <TEXT>Failed to resolve structure of table &amp;: &amp;</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>606</MSGNR>
+     <TEXT>Fixed values of field &amp; not fully available (&amp;); using instance values</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>607</MSGNR>
+     <TEXT>Table &amp; not in query whitelist (ZDYN_TAB_RULES query_allow)</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>608</MSGNR>
+     <TEXT>Table &amp; hits query blacklist (ZDYN_TAB_RULES query_deny; blacklist wins)</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>700</MSGNR>
+     <TEXT>IV_SOURCE is empty</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>701</MSGNR>
+     <TEXT>No S_DEVELOP authorization (subrc=&amp;), in-memory run denied</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>702</MSGNR>
+     <TEXT>IV_SOURCE must contain statements only, no PROGRAM./REPORT/FORM wrapper</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>703</MSGNR>
+     <TEXT>IV_SOURCE has no statement</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>704</MSGNR>
+     <TEXT>Source too long, &amp; lines &gt; limit &amp;</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>705</MSGNR>
+     <TEXT>Syntax error at source line &amp;, word &quot;&amp;&quot;</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>706</MSGNR>
+     <TEXT>Syntax check passed, &amp; line(s), nothing generated</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>707</MSGNR>
+     <TEXT>Generate failed, sy-subrc=&amp; at source line &amp;, word &quot;&amp;&quot;</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>708</MSGNR>
+     <TEXT>Compiled &amp; line(s) as &amp;, not executed</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>709</MSGNR>
+     <TEXT>Pool &amp; not found (roll area changed?) or PERFORM failed</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>710</MSGNR>
+     <TEXT>Runtime error in pool</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <MSGNR>711</MSGNR>
+     <TEXT>Executed &amp; line(s) in &amp;</TEXT>
+    </T100>
+   </T100>
+   <I18N_LANGS>
+    <LANGU>1</LANGU>
+   </I18N_LANGS>
+   <T100T>
+    <T100T>
+     <SPRSL>1</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
+     <STEXT>动态工具服务消息</STEXT>
+    </T100T>
+   </T100T>
+   <T100_TEXTS>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>500</MSGNR>
+     <TEXT>IV_TABLE 不能为空</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>501</MSGNR>
+     <TEXT>无效 IV_MODE &quot;&amp;&quot;（预期 M/I/U/D/P）</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>502</MSGNR>
+     <TEXT>IV_DATA 不能为空</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>503</MSGNR>
+     <TEXT>表 &amp; 不存在或未激活</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>504</MSGNR>
+     <TEXT>表 &amp; 不可写（表类型 = &amp;）</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>505</MSGNR>
+     <TEXT>策略拒绝：&amp; 未在 &amp; 登记</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>506</MSGNR>
+     <TEXT>策略拒绝：&amp; 已在 &amp; 关闭</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>507</MSGNR>
+     <TEXT>策略拒绝：&amp; 已于 &amp; 过期</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>508</MSGNR>
+     <TEXT>无表权限组 &amp; 的更改授权</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>509</MSGNR>
+     <TEXT>行数超限：&amp; 的上限为 &amp;</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>510</MSGNR>
+     <TEXT>IV_DATA 不是合法的 JSON</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>511</MSGNR>
+     <TEXT>IV_DATA 必须是行对象的 JSON 数组或单个行对象</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>512</MSGNR>
+     <TEXT>IV_DATA 必须是 JSON；NAME=VALUE; 文本格式已不再支持</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>513</MSGNR>
+     <TEXT>第 &amp; 行必须是 JSON 对象（字段/值对）</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>514</MSGNR>
+     <TEXT>第 &amp; 行至少要有一个字段</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>515</MSGNR>
+     <TEXT>第 &amp; 行字段 &amp; 必须是标量；不支持嵌套对象/数组</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>516</MSGNR>
+     <TEXT>第 &amp; 行字段 &amp; 重复</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>517</MSGNR>
+     <TEXT>第 &amp; 行字段名为空</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>518</MSGNR>
+     <TEXT>第 &amp; 行：表 &amp; 无字段 &amp;</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>519</MSGNR>
+     <TEXT>第 &amp; 行字段 &amp; 的值 &quot;&amp;&quot; 类型不符</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>520</MSGNR>
+     <TEXT>第 &amp; 行主键字段 &amp; 为空</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>521</MSGNR>
+     <TEXT>第 &amp; 行：表 &amp; 无主键字段，P 模式不可用</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>522</MSGNR>
+     <TEXT>第 &amp; 行无法绑定表 &amp; 的工作区</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>523</MSGNR>
+     <TEXT>第 &amp; 行读取表 &amp; 失败</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>524</MSGNR>
+     <TEXT>第 &amp; 行：表 &amp; 中无满足 &amp; 的行</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>525</MSGNR>
+     <TEXT>第 &amp; 行更新表 &amp; 失败</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>526</MSGNR>
+     <TEXT>第 &amp; 行更新表 &amp; 失败，sy-subrc = &amp;</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>527</MSGNR>
+     <TEXT>写表 &amp; 失败，sy-subrc = &amp;，已回滚</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>528</MSGNR>
+     <TEXT>写表 &amp; 运行时错误</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>529</MSGNR>
+     <TEXT>构建表 &amp; 的行类型失败</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>530</MSGNR>
+     <TEXT>没有解析出有效的数据行</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>531</MSGNR>
+     <TEXT>Dry run：已解析 &amp; 行，未写库</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>532</MSGNR>
+     <TEXT>&amp; P 模式，已补丁 &amp; 行</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>533</MSGNR>
+     <TEXT>&amp; 模式 &amp;，提交 &amp; 行，部分被跳过/未找到</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>534</MSGNR>
+     <TEXT>&amp; 模式 &amp;，&amp; 行</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>600</MSGNR>
+     <TEXT>查询表名不能为空</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>601</MSGNR>
+     <TEXT>表 &amp; 不存在或未激活</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>602</MSGNR>
+     <TEXT>字段 &amp; 不属于表 &amp;</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>603</MSGNR>
+     <TEXT>字段子集结构创建失败：&amp;</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>604</MSGNR>
+     <TEXT>表 &amp; 数据查询失败：&amp;</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>605</MSGNR>
+     <TEXT>表 &amp; 结构解析失败：&amp;</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>606</MSGNR>
+     <TEXT>字段 &amp; 码值全量枚举不可得（&amp;），下拉改按实例取值</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>607</MSGNR>
+     <TEXT>表 &amp; 不在查询白名单（配置表 ZDYN_TAB_RULES 的 query_allow）</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>608</MSGNR>
+     <TEXT>表 &amp; 命中查询黑名单（ZDYN_TAB_RULES query_deny，优先于白名单）</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>700</MSGNR>
+     <TEXT>IV_SOURCE 不能为空</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>701</MSGNR>
+     <TEXT>无 S_DEVELOP 授权（subrc=&amp;），内存执行被拒</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>702</MSGNR>
+     <TEXT>IV_SOURCE 只能包含语句，不能带 PROGRAM./REPORT/FORM 包装</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>703</MSGNR>
+     <TEXT>IV_SOURCE 没有有效语句</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>704</MSGNR>
+     <TEXT>源码超长，&amp; 行 &gt; 上限 &amp;</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>705</MSGNR>
+     <TEXT>源码第 &amp; 行语法错误，词 &quot;&amp;&quot;</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>706</MSGNR>
+     <TEXT>语法检查通过，&amp; 行，未生成程序</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>707</MSGNR>
+     <TEXT>生成失败，sy-subrc=&amp;，源码第 &amp; 行，词 &quot;&amp;&quot;</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>708</MSGNR>
+     <TEXT>已编译 &amp; 行为 &amp;，未执行</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>709</MSGNR>
+     <TEXT>程序池 &amp; 未找到（roll area 变了？）或 PERFORM 失败</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>710</MSGNR>
+     <TEXT>程序池运行期错误</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>711</MSGNR>
+     <TEXT>已执行 &amp; 行，程序 &amp;</TEXT>
+    </item>
+   </T100_TEXTS>
+  </asx:values>
+ </asx:abap>
+</abapGit>

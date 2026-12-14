@@ -1,0 +1,13 @@
+name: abaplint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  abaplint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: abaplint/actions-abaplint@master

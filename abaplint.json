@@ -1,0 +1,41 @@
+{
+  "global": {
+    "files": "/src/**/*.*",
+    "skipGeneratedPersistentClasses": true,
+    "skipGeneratedFunctionGroups": false
+  },
+  "syntax": {
+    "version": "v757",
+    "errorNamespace": "^(Z|Y|LCL_|TY_|LIF_)"
+  },
+  "rules": {
+    "allowed_object_naming": true,
+    "begin_end_names": true,
+    "check_ddic": true,
+    "check_include": true,
+    "check_syntax": true,
+    "check_transformation_exists": true,
+    "colon_missing_space": true,
+    "commented_code": true,
+    "contains_tab": true,
+    "cyclomatic_complexity": {
+      "max": 40
+    },
+    "empty_statement": true,
+    "exit_or_check": true,
+    "exporting": true,
+    "functional_writing": true,
+    "identical_conditions": true,
+    "indentation": true,
+    "line_length": true,
+    "line_only_punc": true,
+    "max_one_method_statement_per_line": true,
+    "obsolete_statement": true,
+    "parser_error": true,
+    "prefer_returning_to_exporting": true,
+    "sequential_blank": true,
+    "space_before_dot": true,
+    "unused_variables": true,
+    "whitespace_end": true
+  }
+}

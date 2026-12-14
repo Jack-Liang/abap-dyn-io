@@ -1,0 +1,10 @@
+# OS / editor junk
+Thumbs.db
+desktop.ini
+*.swp
+
+# abaplint local artifacts / package export zips
+*.zip
+
+# node
+node_modules/

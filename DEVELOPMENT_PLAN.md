@@ -1,0 +1,186 @@
+# abap-dyn-io v2 开发计划
+
+> 依据：2026-12 评审 + OOD 设计 + 接口重设计讨论 + AnyTabUpdateTask 借鉴。
+> 代码未上线，接口/命名/语义均可自由变更；本计划是唯一的执行基线。
+
+## 0. 决策记录（已锁定）
+
+| # | 决策 | 内容 |
+|---|---|---|
+| D1 | 项目名 | 仓库 `abap-dyn-io`，SAP 包 `ZABAP-DYN-IO`，README 定位"面向 AI agent 的 ABAP 动态读写工具集" |
+| D2 | SAP 侧命名 | 函数组 `ZAI_DYN` 保留（S_RFC 授权范围）；FM 统一进 `ZFM_DYN_` 家族：`ZFM_DYN_TABLE_WRITE`（不变）/ `ZFM_DYN_TABLE_QUERY` / `ZFM_DYN_ABAP_RUN`；编排器类与 FM 同名镜像：`ZCL_DYN_TABLE_WRITE` / `ZCL_DYN_TABLE_QUERY` / `ZCL_DYN_ABAP_RUN`；`ZDYN_*`/`ZIF_DYN_*` 前缀不变 |
+| D3 | 返回协议 | 三个 FM 统一信封 `ZDYN_S_RESULT`（success/msg_no/message/count/log_id）；**废除** `E:`/`OK:` 前缀协议、`ET_RETURN`、query 的 `{"ERROR":...}` |
+| D4 | FM 签名 | `TABLES` 参数现代化（deep 类型，目标 ABAP Platform 816 支持）；query 的 OPTIONS → `IV_WHERE TYPE string`；FIELDS 拆输入/输出 |
+| D5 | 架构 | 三个 FINAL 编排器 + 7 个注入接口 + 5 个写策略（书中 OOD：DIP/LSP/CRP 落地，测试替身走接口不走继承） |
+| D6 | 审计 | 双通道：BAL（元数据，常开）+ ACID 检查点组 `ZDYN_CONTROL` 的 LOG-POINT（完整载荷，SAAB 按需开）；`ES_RESULT-LOG_ID` 回传关联号 |
+| D7 | 安全红线 | query 加 `S_TABU_DIS 03`；规则表 `ZDYN_TAB_RULES` 双向自引用排除；仅 `TRANSP` 可写；`MANDT ≠ sy-mandt` 报错；`IV_DATA` 字节上限 |
+| D8 | 写行为 | 错误从 fail-fast 改为**全量收集** `ET_ERRORS`（有错全不写）；P 模式改 `UPDATE SET` 直写（借鉴 AnyTabUpdateTask，去掉读-合并-写） |
+| D9 | 查询行为 | 规则表增列 `QUERY_MAX_ROW`（按表收口）；列子集分页排序改"主键列+所选列"保证稳定 |
+| D10 | 非目标 | 合并 FM、异步更新任务写（技术储备，记 README）、专用元数据 FM、内表分组工具、runner 语句黑名单（安全剧场：嵌套 GENERATE 可绕过，防线在授权+client 隔离+审计）、写路径行级锁（动态表无标准锁对象，文档说明 last-write-wins） |
+| D11 | 工程与消费体验 | abaplint 接入 GitHub Actions CI；`ZDYN_TAB_RULES` 带 TOBJ 表维护对话框随包传输；部署清单含 SLG2 清理 job 与专用 RFC 用户建议；README 附 pyrfc 示例与 JSON Schema；query 允许 TRANSP+VIEW、writer 仅 TRANSP；兼容范围 = ABAP Platform 私有部署（不声明 ABAP Cloud 兼容） |
+| D12 | 开发环境 | **git 唯一事实源，a4h（ABAP Platform 816）为验证区**；对象创建/修改/激活/aUnit/ATC/读表/ST22 经 sap-for-agents 执行，全量同步走 abapGit 拉取，阶段收尾 diff=0；GUI 手工项仅 SLG0/SAAB/STAUTHTRACE/SUIM。详见 DEV_ENVIRONMENT.md |
+
+## 1. 目标架构
+
+```
+RFC 薄壳（签名 v2）                 编排层（FINAL，依赖注入）            领域服务（接口 + SAP 实现）
+ZFM_DYN_TABLE_WRITE ──► ZCL_DYN_TABLE_WRITE ─┬─ ZIF_DYN_ROW_SOURCE  ◄══ ZCL_DYN_JSON_ROWS（逻辑保留）
+                                             ├─ ZIF_DYN_TABLE_META  ◄══ ZCL_DYN_META_DDIC
+                                             ├─ ZIF_DYN_RULE_SOURCE ◄══ ZCL_DYN_RULE_DB
+                                             ├─ ZIF_DYN_AUTHORITY   ◄══ ZCL_DYN_AUTH_SAP
+                                             ├─ ZIF_DYN_AUDIT       ◄══ ZCL_DYN_AUDIT_BAL
+                                             └─ ZIF_DYN_WRITE_MODE  ◄══ ZCL_DYN_INSERT/_UPDATE/_DELETE
+                                                                          /_MODIFY/_PATCH
+ZFM_DYN_TABLE_QUERY ──► ZCL_DYN_TABLE_QUERY（六步编排保留，换注入）
+ZFM_DYN_ABAP_RUN ─────► ZCL_DYN_ABAP_RUN（只需 AUTHORITY + AUDIT）
+
+共用：ZIF_DYN_MSG_NO（号段常量）、ZCL_DYN_MESSAGE（无前缀渲染）、ZDYN_S_RESULT、ACID ZDYN_CONTROL
+```
+
+## 2. 对象清单（相对现仓库）
+
+| 处置 | 对象 |
+|---|---|
+| **新建-接口** | `ZIF_DYN_MSG_NO`、`ZIF_DYN_ROW_SOURCE`、`ZIF_DYN_TABLE_META`、`ZIF_DYN_RULE_SOURCE`、`ZIF_DYN_AUTHORITY`、`ZIF_DYN_AUDIT`、`ZIF_DYN_WRITE_MODE` |
+| **新建-类** | `ZCL_DYN_META_DDIC`、`ZCL_DYN_RULE_DB`、`ZCL_DYN_AUTH_SAP`、`ZCL_DYN_AUDIT_BAL`、`ZCL_DYN_INSERT`、`ZCL_DYN_UPDATE`、`ZCL_DYN_DELETE`、`ZCL_DYN_MODIFY`、`ZCL_DYN_PATCH` |
+| **新建-DDIC** | `ZDYN_S_RESULT`、`ZDYN_S_ROW_ERROR`+`ZDYN_T_ROW_ERROR`、`ZDYN_T_FIELDNAME`、`ZDYN_S_FIELD_META`+`ZDYN_T_FIELD_META`、ACID `ZDYN_CONTROL` |
+| **重写** | `ZCL_DYN_TABLE_WRITER`→`ZCL_DYN_TABLE_WRITE`（编排+拆步）；`ZCL_DYN_TAB_QUERY`→`ZCL_DYN_TABLE_QUERY`（换注入，六步保留）；`ZCL_ABAP_RUNNER`→`ZCL_DYN_ABAP_RUN`；`ZCL_DYN_MESSAGE`（去前缀） |
+| **改造** | `ZCL_DYN_JSON_ROWS`（提接口、类型迁到接口）；`ZDYN_TAB_RULES`（+`QUERY_MAX_ROW` 列）；`ZDYN_MSG`（新增 535-537、609-610，改 504 文本） |
+| **改造-签名** | 三个 FM：改名进 `ZFM_DYN_` 家族（D2）、去 `ET_RETURN`、去 `TABLES`、`IV_TEST`→`IV_DRYRUN`/`IV_RUNMODE`、参数名归一 `IV_/ET_` 风格、加 `ES_RESULT`（见 D3/D4） |
+| **删除** | `ZDYN_RFC_DB_FLD`（被 FIELDNAME/FIELD_META 替代）；旧三个类替换后删除；SUSH 中 2 个旧 FM 名记录重建 |
+
+### 命名约定
+
+- 家族前缀：`ZFM_DYN_*`（RFC 壳）/ `ZCL_DYN_*`（实现）/ `ZIF_DYN_*`（抽象）/ `ZDYN_*`（DDIC/消息）；编排器类与 FM 同名镜像，壳↔编排器关系可 grep；
+- 全词优先，禁用歧义缩写（WS=Web Service、WM=仓库管理等 SAP 碰撞词不用）；
+- 实现类后缀标真实技术来源（`_DDIC`/`_DB`/`_SAP`/`_BAL`），与测试 stub 天然区分；策略类名 = 它执行的动作（INSERT/UPDATE/DELETE/MODIFY/PATCH）；接口跟领域概念命名（`WRITE_MODE` 对应 `IV_MODE`），不跟设计模式术语；
+- 方法参数 `IV_/EV_/ET_/IS_/ES_/IO_/IR_`，局部变量 `LV_/LS_/LT_/LO_/LR_`，类内常量 `C_`，类型 `TY_/TT_`，测试类 `LTCL_*`、替身 `LCL_*_STUB`；
+- JSON 键 = 目标表字段名大写原样（对外契约不变）。
+
+## 3. 阶段计划
+
+> 每阶段完成即提交 git；测试随阶段先行（先固化意图再实现），阶段 7 为回归收尾。
+> 验证通道：各阶段"激活 / 单测 / 检查"均在 a4h 经 sap-for-agents 执行（D12），操作映射与同步规则见 [DEV_ENVIRONMENT.md](DEV_ENVIRONMENT.md)。
+
+### 阶段 0：工作区与骨架（0.5d）
+
+- [ ] `ZDYN_TOOL` 内 `git init`，基线从 `_extract_abap_dyn_runner` 迁入并应用改名：`.abapgit.xml`、`src/package.devc.xml` 的 NAME → `ZABAP-DYN-IO`；README 首行与定位句改 `abap-dyn-io`（v2 全文在阶段 7 定稿）
+- [ ] `abaplint.json` 保留并加新对象的命名检查
+- [ ] GitHub Actions：abaplint 官方 action 接入 push/PR（D11）
+- [ ] 开发环境文档 [DEV_ENVIRONMENT.md](DEV_ENVIRONMENT.md) 入库（已建）；a4h 环境连通性验证：sap-for-agents 跑一次对象创建/激活/aUnit 冒烟（D12）
+- [x] 包 `ZABAP-DYN-IO` 已在 a4h 创建并完成对象挂载冒烟（2026-12-14：连字符包名实测可用，见 DEV_ENVIRONMENT.md §7）
+- [ ] 清理临时目录 `_extract_anytab`（参考库不引入代码）
+- DoD：abaplint 对基线代码通过；git 首提交
+
+### 阶段 1：DDIC 层（1d）
+
+- [ ] 新建结构/表类型：`ZDYN_S_RESULT`、`ZDYN_S_ROW_ERROR`/`ZDYN_T_ROW_ERROR`、`ZDYN_T_FIELDNAME`、`ZDYN_S_FIELD_META`/`ZDYN_T_FIELD_META`
+- [ ] `ZDYN_TAB_RULES` 加列 `QUERY_MAX_ROW`（INT4，0=默认 100000，只降不升）
+- [ ] `ZDYN_TAB_RULES` 生成表维护对话框（TOBJ 随 abapGit 传输，部署后 SM30 直接可维护，消灭 SE11 手工步骤）
+- [ ] `ZDYN_MSG` 号段扩充：535 数据字节超限、536 跨 client 写拒绝、537 规则表自写拒绝；609 无 `S_TABU_DIS 03` 授权、610 规则表查询拒绝；504 文本改为"仅 TRANSP 可写"；同步中文翻译
+- [ ] 新建 ACID 检查点组 `ZDYN_CONTROL`（LOG-POINT ID：WRITE_REQ / QUERY_REQ / RUN_REQ）
+- [ ] 删除 `ZDYN_RFC_DB_FLD`
+- DoD：DDIC 激活通过；abaplint check_ddic 通过
+
+### 阶段 2：接口与常量层（0.5d）
+
+- [ ] `ZIF_DYN_MSG_NO`：500-534 / 600-610 / 700-711 号段常量（消灭字面量）
+- [ ] `ZIF_DYN_ROW_SOURCE`：`parse( iv_data )` + 行集合类型（ty_pair/ty_row/tt_rows 迁入）
+- [ ] `ZIF_DYN_TABLE_META`：`get_table_meta` / `get_key_fields` / `get_struct_descr` / `build_key_where`（含转义）/ `build_literal`（SET 值字面量）
+- [ ] `ZIF_DYN_RULE_SOURCE`：`get_write_rule` / `check_query_allowed`（白+黑+通配+自引用排除）/ `get_query_max`
+- [ ] `ZIF_DYN_AUTHORITY`：`check_tabu_write(authgrp)` / `check_tabu_read(authgrp)` / `check_s_develop( )`
+- [ ] `ZIF_DYN_AUDIT`：`log_call( tool, params_summary ) RETURNING log_id`
+- [ ] `ZIF_DYN_WRITE_MODE`：`execute( table, rows, meta, key ) RETURNING subrc/error`（行集合即"给定字段集"来源）
+- DoD：接口激活；每接口有最小 TDD 骨架测试
+
+### 阶段 3：基础实现层（1.5d）
+
+- [ ] `ZCL_DYN_JSON_ROWS` 实现 `ZIF_DYN_ROW_SOURCE`（解析逻辑不动，类型引用切换）
+- [ ] `ZCL_DYN_META_DDIC`：DD02L/DD03L/RTTI；`build_key_where` 从现 `patch_row` 迁移并补强（字符类转义保留；非字符主键类型白名单化，RAW 等直接报错）
+- [ ] `ZCL_DYN_RULE_DB`：SELECT `ZDYN_TAB_RULES`；CP 通配匹配；deny 优先；**自引用双向排除**（写 537 / 查 610）；`QUERY_MAX_ROW` 读取
+- [ ] `ZCL_DYN_AUTH_SAP`：三个 AUTHORITY-CHECK（写 02 / 读 03 / S_DEVELOP OBJNAME=`ZAI_DYN`）
+- [ ] `ZCL_DYN_MESSAGE`：去前缀，仅渲染 T100 + detail；常量池引用
+- [ ] `ZCL_DYN_AUDIT_BAL`：BAL_LOG_CREATE/MSG_ADD/DB_SAVE；SLG0 对象 `ZDYN`（**手工步骤**，abapGit 不可传输）；返回 log_id（uuid）
+- DoD：单测全绿（stub 驱动，零 DDIC 依赖）；abaplint 通过
+
+### 阶段 4：写策略族（1.5d）
+
+- [ ] `ZCL_DYN_INSERT/_UPDATE/_DELETE/_MODIFY`：批量动态 SQL；各自固化 subrc=4 的语义解释（INSERT=重复键跳过 / UPDATE=目标行不存在）
+- [ ] `ZCL_DYN_PATCH`：**逐行 `UPDATE SET (传入字段) WHERE (主键)` 直写**——用 META 的 `build_key_where`+`build_literal`（转义红线）；行不存在 → 行错误进收集器；不再 SELECT 原行
+- [ ] 工厂：编排器内 CASE 创建策略对象（5 个固定模式，不做配置表）
+- [ ] 策略单测：每模式 SQL 语义、subrc 解释、P 的 SET/转义/缺行/置空
+- DoD：策略单测全绿；abaplint 通过
+
+### 阶段 5：编排器（2.5d）
+
+- [ ] `ZCL_DYN_TABLE_WRITE`（FINAL）：`create( )` 工厂（可选参数注入，缺省=生产实现）；流程 = 入参校验（500-502/535/536/仅 TRANSP）→ 准入（规则+授权）→ 解析 → **全量校验+转换（错误收集，不中断）** → 有错短路返回 `ET_ERRORS` → 策略执行 → commit/rollback 决策；入口 LOG-POINT；返回 `ZDYN_S_RESULT`
+- [ ] `ZCL_DYN_TABLE_QUERY`（FINAL）：六步流水保留，换注入；加授权检查（609）；`QUERY_MAX_ROW` 上限；列子集 ORDER BY = 主键列+所选列（分页稳定）；错误走信封（废 ERROR-JSON）；入口 LOG-POINT
+- [ ] `ZCL_DYN_ABAP_RUN`（FINAL）：授权走接口（OBJNAME 改 `ZAI_DYN`）；步骤方法化（wrap/limit/syntax/generate/execute）；`IV_RUNMODE` RUN/GEN/CHK；入口 LOG-POINT
+- [ ] 编排器单测：writer 全量错误收集、字节上限、MANDT、dryrun；query 白/黑名单（通配、deny 优先、清空=关闸、自引用）、分页排序；runner 三态
+- DoD：单测全绿且**零环境依赖**（无真表）；abaplint 通过
+
+### 阶段 6：RFC 层接线（1d）
+
+- [ ] FM 改名：`ZFM_DYN_TAB_QUERY`→`ZFM_DYN_TABLE_QUERY`、`ZFM_ABAP_RUN_MEM`→`ZFM_DYN_ABAP_RUN`（首选路径：sap-for-agents 系统内删建 → RFC 冒烟 → abapGit 导出对齐本地 XML，见 DEV_ENVIRONMENT.md §2）
+- [ ] 编辑 `zai_dyn.fugr.xml` 三个 FM 签名（v2：去 ET_RETURN/TABLES、新参数、信封）；FM 体 = 组装 + 一行调编排器 + 信封搬运
+- [ ] SUSH：`zfm_dyn_table_write` 保留，另两个按新 FM 名重建；README 部署清单更新（S_RFC / S_DEVELOP OBJNAME 新值 / S_TABU_DIS 读写分开）
+- [ ] 部署清单补：SLG0 建 `ZDYN` 日志对象；SAAB 建 `ZDYN_CONTROL` 激活变式（默认 OFF）；SLG2 定期清理 BAL 日志 job；建议专用 RFC 服务用户（最小授权集：S_RFC + S_TABU_DIS，runner 仅 dev client 加 S_DEVELOP）
+- DoD：abapGit 反序列化校验通过；abaplint 全量通过
+
+### 阶段 7：测试回归与文档定稿（2d）
+
+- [ ] 断言改造：按 `msg_no` 断言（保留少量前缀无关文本抽查）
+- [ ] 盲区补测：patch 行不存在、转义（值含 `'`）、`[]` 空数组、BOM、大报文字节上限、query OPTIONS 语法错
+- [ ] README v2 全文重写：定位句、v2 签名表、模式语义、P 模式 SET 说明、审计双通道、SAAB 用法、红线清单、对象清单、query 允许 TRANSP+VIEW / writer 仅 TRANSP、兼容范围声明（ABAP Platform 私有部署，D11）
+- [ ] 附录：三个 FM 的 pyrfc（Python）调用示例 + `IV_DATA`/`EV_DATA` 的 JSON Schema（机器可读，供 agent 直接生成合法报文）
+- [ ] ATC 全量检查 + abaplint 0 错误
+- DoD：测试矩阵全绿；文档与代码一致
+
+### 阶段 8：系统验证（1d，需 a4h）
+
+- [ ] abapGit 拉取激活；按 client 播种 `ZDYN_TAB_RULES`（含 `QUERY_MAX_ROW`，SM30 维护）
+- [ ] STAUTHTRACE 实测 `S_RFC`；SAAB 开载荷留痕跑一轮验证 LOG-POINT 落日志；SLG1 验证 BAL 审计与 log_id
+- [ ] 三个 FM 冒烟：dryrun 写、P 模式改单字段（含目标行不存在进 ET_ERRORS）、query 通配/黑名单/授权拒绝、runner 三态
+- [ ] 中文消息抽查（T100 翻译齐）
+- DoD：冒烟清单全过；风险清单（README）复核更新
+
+## 4. 测试矩阵
+
+| 被测 | 替身 | 关键用例 |
+|---|---|---|
+| TABLE_WRITE 编排 | 全部依赖 stub | 现有 21 例迁移 + 字节上限/MANDT/仅 TRANSP/错误收集/dryrun |
+| 策略 ×5（INSERT/UPDATE/DELETE/MODIFY/PATCH） | META stub | SQL 语义、subrc=4 解释、P 的 SET/转义/缺行/置空 |
+| TABLE_QUERY | RULES/META/AUTH stub | 白/黑名单通配、deny 优先、清空=关闸、自引用、字段子集、QUERY_MAX_ROW、分页稳定排序 |
+| ABAP_RUN | AUTH stub | 空源码/包装拒绝/三态/maxline/行号换算 |
+| META_DDIC | —（纯逻辑部分） | key_where 转义、字面量构造、主键类型白名单 |
+| RULE_DB | —（内存表 stub 测匹配逻辑） | CP 通配、deny 优先、自引用排除 |
+| AUDIT_BAL | — | stub 断言收到的调用参数与 log_id |
+
+## 5. 安全红线（实现时不可妥协）
+
+1. 动态 WHERE/SET 值一律经 META 转义构造，禁止字符串直拼（AnyTabUpdateTask 的反例）；
+2. 主键为空 → 报错，禁止跳过条件；
+3. 错误必须同步返回（禁止更新任务静默模式进入 v2）；
+4. 校验逻辑不允许出现空实现占位；
+5. 全部对外文本走 `ZDYN_MSG` 常量，禁止手拼句子；
+6. `LOG-POINT` 只在 SAAB 变式开启时产生载荷记录，默认 OFF。
+
+## 6. 风险与对策
+
+| 风险 | 对策 |
+|---|---|
+| FM 签名变更出错 | 阶段 6 以 sap-for-agents 系统内删建为首选路径（先系统后 git 对齐，DEV_ENVIRONMENT.md §2），abapGit 试拉校验 XML 一致性 |
+| deep/typed RFC 参数兼容性 | 目标 816 已确认支持；README 记录最低系统版本要求 |
+| SLG0/SAAB 是手工配置 | 部署清单显式列出，纳入上线 checklist |
+| 消息号扩充与中文翻译遗漏 | `ZCL_DYN_MESSAGE` 单测遍历 T100 全号（既有模式沿用） |
+| 类/FM 改名造成旧引用残留 | 删除旧对象后 abaplint `check_syntax` + 全局搜索兜底；SUSH 按新 FM 名重建 |
+
+## 7. 里程碑
+
+| 里程碑 | 阶段 | 累计工作量 |
+|---|---|---|
+| M1 骨架就绪 | 0-1 | ~1.5d |
+| M2 抽象与服务可测 | 2-3 | ~3.5d |
+| M3 写路径完成 | 4-5 | ~7.5d |
+| M4 接口 v2 冻结 | 6 | ~8.5d |
+| M5 可上线（测试+文档+系统验证） | 7-8 | ~11.5d |
