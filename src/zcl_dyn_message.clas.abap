@@ -39,8 +39,11 @@ CLASS zcl_dyn_message DEFINITION
 
   PRIVATE SECTION.
     CONSTANTS c_msgid TYPE symsgid VALUE 'ZDYN_MSG'.
-    CONSTANTS: c_prefix_error TYPE string VALUE 'E: ',
-               c_prefix_ok    TYPE string VALUE 'OK: '.
+    " 反引号字面量：a4h/816 实测单引号字符字面量 'E: ' 在 VALUE/&& 上下文
+    " 会丢失尾随空格（反引号与字符串模板保留），这里必须用反引号保证前缀
+    " 格式 "E: "/"OK: " 稳定（见 DEVELOPMENT_PLAN 阶段 7 前缀协议废弃前的过渡）
+    CONSTANTS: c_prefix_error TYPE string VALUE `E: `,
+               c_prefix_ok    TYPE string VALUE `OK: `.
 
     CLASS-METHODS render
       IMPORTING iv_type        TYPE symsgty
@@ -60,9 +63,20 @@ CLASS zcl_dyn_message IMPLEMENTATION.
 
   METHOD render.
     DATA lv_msg TYPE string.
+    " 占位符实参先按内部格式转文本：直接赋值 string 取整数（无千分位）、
+    " 日期（YYYYMMDD）内部格式。若把 TYPE any 原值直接交给 MESSAGE，
+    " 运行时会按登录语言的数字格式重排（a4h/816 实测 INT4 1000 → "1.000"）
+    DATA: lv_v1 TYPE string,
+          lv_v2 TYPE string,
+          lv_v3 TYPE string,
+          lv_v4 TYPE string.
+    IF iv_v1 IS SUPPLIED. lv_v1 = iv_v1. ENDIF.
+    IF iv_v2 IS SUPPLIED. lv_v2 = iv_v2. ENDIF.
+    IF iv_v3 IS SUPPLIED. lv_v3 = iv_v3. ENDIF.
+    IF iv_v4 IS SUPPLIED. lv_v4 = iv_v4. ENDIF.
 
     MESSAGE ID c_msgid TYPE iv_type NUMBER iv_no
-            WITH iv_v1 iv_v2 iv_v3 iv_v4 INTO lv_msg.
+            WITH lv_v1 lv_v2 lv_v3 lv_v4 INTO lv_msg.
     rv_text = lv_msg.
     IF iv_detail IS NOT INITIAL.
       rv_text = |{ rv_text }: { iv_detail }|.

@@ -64,12 +64,12 @@ ZFM_DYN_ABAP_RUN ─────► ZCL_DYN_ABAP_RUN（只需 AUTHORITY + AUDIT�
 
 ### 阶段 0：工作区与骨架（0.5d）
 
-- [ ] `ZDYN_TOOL` 内 `git init`，基线从 `_extract_abap_dyn_runner` 迁入并应用改名：`.abapgit.xml`、`src/package.devc.xml` 的 NAME → `ZABAP-DYN-IO`；README 首行与定位句改 `abap-dyn-io`（v2 全文在阶段 7 定稿）
-- [ ] `abaplint.json` 保留并加新对象的命名检查
-- [ ] GitHub Actions：abaplint 官方 action 接入 push/PR（D11）
-- [ ] 开发环境文档 [DEV_ENVIRONMENT.md](DEV_ENVIRONMENT.md) 入库（已建）；a4h 环境连通性验证：sap-for-agents 跑一次对象创建/激活/aUnit 冒烟（D12）
+- [x] `ZDYN_TOOL` 内 `git init`，基线迁入并改名完成（提交 0c9c507：`.abapgit.xml` NAME → `ZABAP-DYN-IO`、README 标题/命名段落、`package.devc.xml` CTEXT；`.gitattributes` 锁定 LF）
+- [x] `abaplint.json` 保留并加规则（新增 `indentation`；命名由 `allowed_object_naming` + 命名约定小节约束）；本地 lint 0 issue / 30 文件
+- [x] GitHub Actions：abaplint 官方 action workflow 已入库（`.github/workflows/abaplint.yml`，推送远端后生效）
+- [x] 开发环境文档 [DEV_ENVIRONMENT.md](DEV_ENVIRONMENT.md) 入库；a4h 连通性冒烟完成（2026-12-14：对象创建/激活 + abapgit 引擎导入带测试类的类 + aUnit 4/4 绿；包重建到 HOME 软件组件修 cloud 语法版本问题；网关 msag 写入缺陷与 devclass 连字符校验缺口已记录，见 DEV_ENVIRONMENT.md §2/§6/§8）
 - [x] 包 `ZABAP-DYN-IO` 已在 a4h 创建并完成对象挂载冒烟（2026-12-14：连字符包名实测可用，见 DEV_ENVIRONMENT.md §7）
-- [ ] 清理临时目录 `_extract_anytab`（参考库不引入代码）
+- [x] 清理临时目录 `_extract_anytab`（参考库不引入代码）
 - DoD：abaplint 对基线代码通过；git 首提交
 
 ### 阶段 1：DDIC 层（1d）

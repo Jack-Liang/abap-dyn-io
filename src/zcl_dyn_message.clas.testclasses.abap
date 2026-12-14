@@ -24,9 +24,12 @@ CLASS ltcl_dyn_message IMPLEMENTATION.
 
   METHOD placeholders_in_order.
     " 实参不限类型：整数、日期按内部格式进文本，整数不留尾随空格
+    " a4h/816 注意：CP 模式的尾随空格会被切掉（'* ' 等效 '*'，永真），
+    " 判断"以空格结尾"必须直接取末字符比较
     DATA lv_date TYPE d VALUE '20260412'.
     DATA(lv_text) = zcl_dyn_message=>error( iv_no = 509 iv_v1 = 'T' iv_v2 = 1000 ).
-    cl_abap_unit_assert=>assert_false( xsdbool( lv_text CP '* ' ) ).
+    cl_abap_unit_assert=>assert_false( xsdbool( lv_text IS NOT INITIAL
+      AND substring( val = lv_text off = strlen( lv_text ) - 1 len = 1 ) = space ) ).
     IF sy-langu = 'E'.
       cl_abap_unit_assert=>assert_equals( exp = 'E: Too many rows, limit for T is 1000'
                                           act = lv_text ).
@@ -54,12 +57,17 @@ CLASS ltcl_dyn_message IMPLEMENTATION.
   METHOD every_t100_number_resolves.
     " 消息号在 T100 里不存在时 MESSAGE 不报错，文本会退化成
     " "TYPE:ID:NUMBER 参数"。把 ZDYN_MSG 的每个消息号都取一遍兜底
+    " 类型显式声明：T100-MSGNR 是 CHAR3（数据元素 MSGNR），方法参数
+    " 是 NUMC3（SYMSGNO）——816 严格检查要求 SELECT 目标行类型精确
+    " 匹配，且 C3→N3 传参需 CONV
+    DATA lt_msgnr TYPE STANDARD TABLE OF msgnr WITH DEFAULT KEY.
+    DATA lv_msgnr TYPE msgnr.
     SELECT msgnr FROM t100
       WHERE arbgb = 'ZDYN_MSG' AND sprsl = @sy-langu
-      INTO TABLE @DATA(lt_msgnr).
+      INTO TABLE @lt_msgnr.
     cl_abap_unit_assert=>assert_not_initial( lt_msgnr ).
-    LOOP AT lt_msgnr INTO DATA(lv_msgnr).
-      DATA(lv_text) = zcl_dyn_message=>error( iv_no = lv_msgnr ).
+    LOOP AT lt_msgnr INTO lv_msgnr.
+      DATA(lv_text) = zcl_dyn_message=>error( iv_no = CONV symsgno( lv_msgnr ) ).
       cl_abap_unit_assert=>assert_false( xsdbool( lv_text CS 'ZDYN_MSG:' ) ).
       cl_abap_unit_assert=>assert_true( xsdbool( lv_text CP 'E: *' ) ).
     ENDLOOP.
