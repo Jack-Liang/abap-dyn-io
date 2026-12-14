@@ -85,6 +85,16 @@
      <DDTEXT>Writer row limit (0 = default)</DDTEXT>
     </DD03P>
     <DD03P>
+     <FIELDNAME>QUERY_MAX_ROW</FIELDNAME>
+     <ADMINFIELD>0</ADMINFIELD>
+     <INTTYPE>X</INTTYPE>
+     <INTLEN>000004</INTLEN>
+     <DATATYPE>INT4</DATATYPE>
+     <LENG>000010</LENG>
+     <MASK>  INT4</MASK>
+     <DDTEXT>Query row limit (0 = default, only lower)</DDTEXT>
+    </DD03P>
+    <DD03P>
      <FIELDNAME>VALID_UNTIL</FIELDNAME>
      <ADMINFIELD>0</ADMINFIELD>
      <INTTYPE>D</INTTYPE>

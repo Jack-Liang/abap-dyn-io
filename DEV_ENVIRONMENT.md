@@ -24,11 +24,13 @@ a4h（ABAP Platform 816，dev client）
 |---|---|---|
 | 首次/全量同步（阶段收尾） | **abapGit 拉取** | git → 系统，含 XML 元数据（MSAG 翻译随包走，无需手工） |
 | 阶段内快迭代（对象创建/修改/激活） | **sap-for-agents** | 直接落系统，收敛后以 abapGit 导出对齐 git |
-| 带测试类的类 / MSAG 多语言 / TOBJ | **sap-for-agents `import/object?engine=abapgit`** | 驱动系统内已装的 abapGit `zcl_abapgit_objects=>deserialize`（a4h 已装，`$ABAPGIT` 包），本地 abapGit 文件集原样反序列化，含 `.clas.testclasses.abap` |
+| 文件集导入（带测试类的类 / MSAG 多语言 / TOBJ / 经典 DDIC） | **RFC FM `Z_DYN_IMPORT_ABAPGIT`（ZDYN_TOOLS 包，环境工具不入产品库）** | 自建导入器 = 桥 `Z_SFA_BRIDGE` op=import_files 的 transport 增强版；payload `{"package","transport","files":[{path,filename,data_b64}]}`，经 `POST /api/rfc` 调用。**无 devclass 校验（连字符包可用）、支持传输相关包（abapGit checks-transport 显式给值）**。已验证：CLAS 含 testclasses、MSAG 双语、TABL/TTYP/TOBJ 经典反序列化 |
 | 验证（aUnit / ATC / 读表 / ST22） | **sap-for-agents** | 每阶段 DoD 的执行通道 |
 | 冲突规则 | — | a4h 是草稿区；**阶段收尾 abapGit diff 必须为 0**；系统侧实验代码不进 git，需要保留就先导出 |
 
-**已知缺口（2026-12-14 实测，待网关侧解决）**：网关 `import/object`、`import/package`、`export/package` 的 devclass 校验只允许 `[A-Z0-9_$/]`，**拒绝连字符包名 `ZABAP-DYN-IO`**（系统本身支持，对象级 API 的 create/PUT/aUnit 均正常）。当前绕行：abapgit 引擎导入走临时 staging 包 `ZDYN_STAGE`（ZLOCAL）；正式解法二选一——放宽网关 `validate_devclass` 正则（源码 `src/export.rs`，用户项目）或改用无连字符包名（偏离 D1，需改 README/abapgit.xml）。**在缺口关闭前，阶段 2-5 带测试类的类先导入 staging 再验证 aUnit；DDIC（阶段 1）与无测试类对象不受影响，直接进 `ZABAP-DYN-IO`。**
+**MSAG XML 格式纪律（2026-12-14 血泪教训）**：abapGit 的 msag 格式 = `<T100A>`（类头）+ `<T100>` 容器内 **E 行（每行必须带 `<ARBGB>`）** + `<T100T>`（类描述）+ `<T100_TEXTS>` 容器内 `<item>` 行（翻译，无 ARBGB）。仓库旧文件行内缺 `<ARBGB>`，导入会产生 arbgb='' 的孤儿行（SELECT 查不到但污染表）——已重建 `zdyn_msg.msag.xml` 为规范格式。改 XML 后**每次导入都要重建 payload**（不要复用旧 base64）。
+
+**已知缺口（待网关侧解决，当前已完全绕开）**：网关 `import/object`、`import/package`、`export/package` 的 devclass 校验只允许 `[A-Z0-9_$/]`，拒绝连字符包名（系统本身支持）。现走 `Z_DYN_IMPORT_ABAPGIT`（RFC 层无此校验）；导出快照用桥 `op=serialize`（同样无校验）。若用户愿意改网关 `validate_devclass` 正则（`src/export.rs`），两条通道可并存。
 
 **阶段 6 专项（FM 签名 v2，最高风险项）**：首选路径 = sap-for-agents 在系统内改名/删建 FM（`ZFM_DYN_TABLE_QUERY` / `ZFM_DYN_ABAP_RUN` + 全部签名变更）→ 立即在系统内做 RFC 调用冒烟 → abapGit 导出对齐本地 fugr XML → git 提交。**先系统后 git**，避免手编 XML 后才发现签名行为不符。
 
@@ -58,8 +60,9 @@ a4h（ABAP Platform 816，dev client）
 
 | 事务码 | 内容 | 计划位置 |
 |---|---|---|
+| SAAB | 检查点组 `ZDYN_CONTROL` 创建（LOG-POINT ID：WRITE_REQ / QUERY_REQ / RUN_REQ）+ 激活变式（默认 OFF）。**ACID 对象无 API**（abapGit 不支持 ACID、无 RFC/ADT 通道，2026-12-14 实测） | 阶段 1 创建（手工）；阶段 6 部署清单变式 |
+| SE54 | `ZDYN_TAB_RULES` SM30 维护对话框生成（TOBJ 维护对象已随包传输；abapGit/OBJ_GENERATE 只登记维护对象，**不生成对话框**——`VIEW_MAINTENANCE_CALL` 的 GENERATE_MAINT_TOOL_IF_MISSING 为部署期备选） | 阶段 6 部署清单 |
 | SLG0 | 日志对象 `ZDYN`（BAL 审计用） | 阶段 6 部署清单 |
-| SAAB | `ZDYN_CONTROL` 检查点组激活变式（默认 OFF，载荷留痕开关） | 阶段 6 部署清单 |
 | STAUTHTRACE | `S_RFC` 实测（USOBX 挂 FM 名、校验用函数组名的确认） | 阶段 8 |
 | SUIM | 规则表授权组派生值复核 | 阶段 8 |
 

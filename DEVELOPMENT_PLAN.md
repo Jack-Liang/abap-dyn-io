@@ -74,13 +74,13 @@ ZFM_DYN_ABAP_RUN ─────► ZCL_DYN_ABAP_RUN（只需 AUTHORITY + AUDIT�
 
 ### 阶段 1：DDIC 层（1d）
 
-- [ ] 新建结构/表类型：`ZDYN_S_RESULT`、`ZDYN_S_ROW_ERROR`/`ZDYN_T_ROW_ERROR`、`ZDYN_T_FIELDNAME`、`ZDYN_S_FIELD_META`/`ZDYN_T_FIELD_META`
-- [ ] `ZDYN_TAB_RULES` 加列 `QUERY_MAX_ROW`（INT4，0=默认 100000，只降不升）
-- [ ] `ZDYN_TAB_RULES` 生成表维护对话框（TOBJ 随 abapGit 传输，部署后 SM30 直接可维护，消灭 SE11 手工步骤）
-- [ ] `ZDYN_MSG` 号段扩充：535 数据字节超限、536 跨 client 写拒绝、537 规则表自写拒绝；609 无 `S_TABU_DIS 03` 授权、610 规则表查询拒绝；504 文本改为"仅 TRANSP 可写"；同步中文翻译
-- [ ] 新建 ACID 检查点组 `ZDYN_CONTROL`（LOG-POINT ID：WRITE_REQ / QUERY_REQ / RUN_REQ）
-- [ ] 删除 `ZDYN_RFC_DB_FLD`
-- DoD：DDIC 激活通过；abaplint check_ddic 通过
+- [x] 新建结构/表类型：`ZDYN_S_RESULT`、`ZDYN_S_ROW_ERROR`/`ZDYN_T_ROW_ERROR`、`ZDYN_T_FIELDNAME`、`ZDYN_S_FIELD_META`/`ZDYN_T_FIELD_META`（2026-12-14 经典 DDIC abapGit XML ×6，经 `Z_DYN_IMPORT_ABAPGIT` 导入 a4h，全部激活）
+- [x] `ZDYN_TAB_RULES` 加列 `QUERY_MAX_ROW`（INT4，0=默认 100000，只降不升）
+- [x] `ZDYN_TAB_RULES` TOBJ 维护对象随包传输（`zdyn_tab_rules.tobj.xml` 已入库并导入）；**边界修正**：abapGit/OBJ_GENERATE 只登记维护对象，SM30 对话框生成为部署后一次性 SE54 步骤（记入 DEV_ENVIRONMENT.md §5），原"消灭 SE11 手工步骤"预期据此修正
+- [x] `ZDYN_MSG` 号段扩充：535 数据字节超限、536 跨 client 写拒绝、537 规则表自写拒绝；609 无 `S_TABU_DIS 03` 授权、610 规则表查询拒绝；504 文本改为"仅 TRANSP 可写"；中英双语文本齐（XML 重建为规范格式：行内 `<ARBGB>` + `<T100_TEXTS>` 翻译容器）
+- [x] ACID 检查点组 `ZDYN_CONTROL` → **改手工项**（ACID 无 API：abapGit 不支持、无 RFC/ADT 通道；挪 DEV_ENVIRONMENT.md §5，SAAB 建 LOG-POINT ID：WRITE_REQ / QUERY_REQ / RUN_REQ）
+- 删除 `ZDYN_RFC_DB_FLD` → **挪阶段 6**（其引用在 v1 query FM 的冻结签名内，阶段 1 删除会破坏函数组激活；与 FM 删建同批处理）
+- DoD：DDIC 激活通过（8 对象 a4h 全部 active ✓）；abaplint 0 issue / 37 文件 ✓
 
 ### 阶段 2：接口与常量层（0.5d）
 
@@ -123,6 +123,7 @@ ZFM_DYN_ABAP_RUN ─────► ZCL_DYN_ABAP_RUN（只需 AUTHORITY + AUDIT�
 
 - [ ] FM 改名：`ZFM_DYN_TAB_QUERY`→`ZFM_DYN_TABLE_QUERY`、`ZFM_ABAP_RUN_MEM`→`ZFM_DYN_ABAP_RUN`（首选路径：sap-for-agents 系统内删建 → RFC 冒烟 → abapGit 导出对齐本地 XML，见 DEV_ENVIRONMENT.md §2）
 - [ ] 编辑 `zai_dyn.fugr.xml` 三个 FM 签名（v2：去 ET_RETURN/TABLES、新参数、信封）；FM 体 = 组装 + 一行调编排器 + 信封搬运
+- [ ] 删除 `ZDYN_RFC_DB_FLD`（自阶段 1 挪入：引用在 query FM 冻结签名内，与 FM 删建同批）
 - [ ] SUSH：`zfm_dyn_table_write` 保留，另两个按新 FM 名重建；README 部署清单更新（S_RFC / S_DEVELOP OBJNAME 新值 / S_TABU_DIS 读写分开）
 - [ ] 部署清单补：SLG0 建 `ZDYN` 日志对象；SAAB 建 `ZDYN_CONTROL` 激活变式（默认 OFF）；SLG2 定期清理 BAL 日志 job；建议专用 RFC 服务用户（最小授权集：S_RFC + S_TABU_DIS，runner 仅 dev client 加 S_DEVELOP）
 - DoD：abapGit 反序列化校验通过；abaplint 全量通过

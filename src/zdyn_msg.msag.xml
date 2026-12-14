@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <abapGit version="v1.0.0" serializer="LCL_OBJECT_MSAG" serializer_version="v1.0.0">
  <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
   <asx:values>
@@ -10,283 +10,369 @@
    <T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>500</MSGNR>
      <TEXT>IV_TABLE is empty</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>501</MSGNR>
      <TEXT>Invalid IV_MODE &quot;&amp;&quot;, expected M/I/U/D/P</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>502</MSGNR>
      <TEXT>IV_DATA is empty</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>503</MSGNR>
      <TEXT>Table &amp; not found or not active</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>504</MSGNR>
-     <TEXT>Table &amp; not writable, tabclass = &amp;</TEXT>
+     <TEXT>Only TRANSP tables are writable, &amp; has tabclass &amp;</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>505</MSGNR>
      <TEXT>Policy denied, &amp; is not maintained in &amp;</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>506</MSGNR>
      <TEXT>Policy denied, &amp; is switched off in &amp;</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>507</MSGNR>
      <TEXT>Policy denied, &amp; expired on &amp;</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>508</MSGNR>
      <TEXT>No change authorization for tabu class &amp;</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>509</MSGNR>
      <TEXT>Too many rows, limit for &amp; is &amp;</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>510</MSGNR>
      <TEXT>IV_DATA is not valid JSON</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>511</MSGNR>
      <TEXT>IV_DATA must be a JSON array of row objects or a single row object</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>512</MSGNR>
      <TEXT>IV_DATA must be JSON; NAME=VALUE; text format is no longer supported</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>513</MSGNR>
      <TEXT>Row &amp; must be a JSON object (field/value pairs)</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>514</MSGNR>
      <TEXT>Row &amp; must contain at least one field</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>515</MSGNR>
      <TEXT>Row &amp; field &amp; must be scalar; nested objects/arrays not supported</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>516</MSGNR>
      <TEXT>Row &amp; duplicate field &amp;</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>517</MSGNR>
      <TEXT>Row &amp; has an empty field name</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>518</MSGNR>
      <TEXT>Row &amp; table &amp; has no field &amp;</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>519</MSGNR>
      <TEXT>Row &amp; field &amp; value &quot;&amp;&quot; rejected by type</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>520</MSGNR>
      <TEXT>Row &amp; key field &amp; is empty</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>521</MSGNR>
      <TEXT>Row &amp; table &amp; has no key field, mode P not possible</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>522</MSGNR>
      <TEXT>Row &amp; cannot bind work area for &amp;</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>523</MSGNR>
      <TEXT>Row &amp; select &amp; failed</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>524</MSGNR>
      <TEXT>Row &amp; no row in &amp; where &amp;</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>525</MSGNR>
      <TEXT>Row &amp; update &amp; failed</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>526</MSGNR>
      <TEXT>Row &amp; update &amp; failed, sy-subrc = &amp;</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>527</MSGNR>
      <TEXT>Write &amp; failed, sy-subrc = &amp;, rolled back</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>528</MSGNR>
      <TEXT>Runtime error on write &amp;</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>529</MSGNR>
      <TEXT>Build row type of &amp; failed</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>530</MSGNR>
      <TEXT>No valid data row parsed</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>531</MSGNR>
      <TEXT>Dry run, &amp; row(s) parsed, nothing written</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>532</MSGNR>
      <TEXT>&amp; mode P, &amp; row(s) patched</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>533</MSGNR>
      <TEXT>&amp; mode &amp;, &amp; row(s) submitted, some skipped/not found</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>534</MSGNR>
      <TEXT>&amp; mode &amp;, &amp; row(s)</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>600</MSGNR>
      <TEXT>Query table name must not be empty</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>601</MSGNR>
      <TEXT>Table &amp; does not exist or is not active</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>602</MSGNR>
      <TEXT>Field &amp; does not belong to table &amp;</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>603</MSGNR>
      <TEXT>Failed to create field-subset structure: &amp;</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>604</MSGNR>
      <TEXT>Data select failed on table &amp;: &amp;</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>605</MSGNR>
      <TEXT>Failed to resolve structure of table &amp;: &amp;</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>606</MSGNR>
      <TEXT>Fixed values of field &amp; not fully available (&amp;); using instance values</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>607</MSGNR>
      <TEXT>Table &amp; not in query whitelist (ZDYN_TAB_RULES query_allow)</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>608</MSGNR>
      <TEXT>Table &amp; hits query blacklist (ZDYN_TAB_RULES query_deny; blacklist wins)</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>700</MSGNR>
      <TEXT>IV_SOURCE is empty</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>701</MSGNR>
      <TEXT>No S_DEVELOP authorization (subrc=&amp;), in-memory run denied</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>702</MSGNR>
      <TEXT>IV_SOURCE must contain statements only, no PROGRAM./REPORT/FORM wrapper</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>703</MSGNR>
      <TEXT>IV_SOURCE has no statement</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>704</MSGNR>
      <TEXT>Source too long, &amp; lines &gt; limit &amp;</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>705</MSGNR>
      <TEXT>Syntax error at source line &amp;, word &quot;&amp;&quot;</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>706</MSGNR>
      <TEXT>Syntax check passed, &amp; line(s), nothing generated</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>707</MSGNR>
      <TEXT>Generate failed, sy-subrc=&amp; at source line &amp;, word &quot;&amp;&quot;</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>708</MSGNR>
      <TEXT>Compiled &amp; line(s) as &amp;, not executed</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>709</MSGNR>
      <TEXT>Pool &amp; not found (roll area changed?) or PERFORM failed</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>710</MSGNR>
      <TEXT>Runtime error in pool</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>711</MSGNR>
      <TEXT>Executed &amp; line(s) in &amp;</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
+     <MSGNR>535</MSGNR>
+     <TEXT>IV_DATA exceeds byte limit of &amp;</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
+     <MSGNR>536</MSGNR>
+     <TEXT>Cross-client write rejected, row client &amp; expected &amp;</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
+     <MSGNR>537</MSGNR>
+     <TEXT>Writing rules table ZDYN_TAB_RULES via this tool is not allowed</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
+     <MSGNR>609</MSGNR>
+     <TEXT>Missing S_TABU_DIS 03 authorization for table &amp;</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
+     <MSGNR>610</MSGNR>
+     <TEXT>Querying rules table ZDYN_TAB_RULES is not allowed</TEXT>
     </T100>
    </T100>
    <I18N_LANGS>
@@ -323,7 +409,7 @@
     <item>
      <SPRSL>1</SPRSL>
      <MSGNR>504</MSGNR>
-     <TEXT>表 &amp; 不可写（表类型 = &amp;）</TEXT>
+     <TEXT>仅透明表（TRANSP）可写，&amp; 的表类型为 &amp;</TEXT>
     </item>
     <item>
      <SPRSL>1</SPRSL>
@@ -579,6 +665,31 @@
      <SPRSL>1</SPRSL>
      <MSGNR>711</MSGNR>
      <TEXT>已执行 &amp; 行，程序 &amp;</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>535</MSGNR>
+     <TEXT>IV_DATA 超过字节上限 &amp;</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>536</MSGNR>
+     <TEXT>跨 client 写被拒绝（行 client &amp;，当前应为 &amp;）</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>537</MSGNR>
+     <TEXT>禁止通过本工具写规则表 ZDYN_TAB_RULES</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>609</MSGNR>
+     <TEXT>缺少表 &amp; 的 S_TABU_DIS 03 授权</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>610</MSGNR>
+     <TEXT>禁止查询规则表 ZDYN_TAB_RULES</TEXT>
     </item>
    </T100_TEXTS>
   </asx:values>
