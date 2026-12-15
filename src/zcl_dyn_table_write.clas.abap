@@ -10,8 +10,8 @@ CLASS zcl_dyn_table_write DEFINITION
 *
 *   流程：入参校验（500/501/502/535 字节上限）
 *     -> 表元数据与准入（503/504 仅 TRANSP/505-507 规则/537 自引用/508 授权）
-*     -> BAL 审计入口（LOG-POINT 载荷待 SAAB 手工项 ZDYN_CONTROL 建好后启用，
-*        编译期依赖检查点组存在，故本阶段暂缓语句）
+*     -> 入口 LOG-POINT（ZDYN_CONTROL SUBKEY 'WRITE'，SAAB/API 按需开，
+*        默认 OFF = 无操作）+ BAL 审计入口
 *     -> 解析（行集合）
 *     -> 全量行级校验（536 异 client / 520 键空，收集不中断）
 *     -> 有错短路返回 et_errors（D8 有错全不写）

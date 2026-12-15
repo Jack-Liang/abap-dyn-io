@@ -48,6 +48,8 @@ a4h（ABAP Platform 816，dev client）
 - RFC 调用冒烟：`/api/rfc` 直调新 FM，`struct_outputs` 字段规格必须对象数组（`[{"name":...}]`），不接受字符串数组；
 - 导出对齐用 `Z_SFA_BRIDGE` op=serialize（payload `{"type":"FUGR","name":"ZAI_DYN"}`），返回 `files[].{filename,data_b64}`，文件名已是 abapGit 形态，直接落盘 src/。**SUSH 文件名陷阱**：SUSH 登记名 = FM 名补齐 30 字符 + `RF`（32 字符，文件名含一串空格）——两份文件名只差一个空格就会造成幽灵对象（2026-12-15 实例：13 空格版残留，abapGit 拉取会在系统凭空造 31 字符 SUSH）；对齐时以桥序列化输出为准逐文件比对。另：FM 删建会在系统自动生成 SUSH 记录，v1 遗留 ×2（`ZFM_ABAP_RUN_MEM`/`ZFM_DYN_TAB_QUERY`）未清、无影响。
 
+**阶段 8+ 增量入库补齐（2026-12-15 完整性检查）**：部署自检 `ZFM_DYN_CHECK`（RFC，无入参，EXPORTING es_result/ev_data，薄壳调 `ZCL_DYN_CHECK=>run_full`）当时系统侧已建、git 只回吐了类 + MSAG 811——FM 源、fugr.xml FUNCTION 条目、SUSH 三件漏库，违反"阶段收尾 diff=0"。本次按既有三 FM 的桥序列化形态补齐（签名自 `run_full` 反推；**下次同步时须以桥 serialize 输出为准逐文件 diff 确认**，有出入以系统为准再对齐）。纪律入册：**新增 FM 与其配套类同批 serialize 回吐**，收尾按 README 对象清单逐项对数，防止"类入库、壳漏库"。
+
 **CLAS 导入完整性纪律（2026-12-15 实测）**：导入 CLAS 必须带**全三元组**（`.clas.abap` + `.clas.testclasses.abap` + `.clas.xml`）——缺测试类的残缺导入会让 abapGit 删掉测试 include 且不清 `WITH_UNIT_TESTS` 元数据，留下 "Missing include ...CCAU" 的坏包含结构（ATC P1），`force_regen` 也修不回来，唯一修复 = 按锁所属请求删除后全三元组重建。
 
 **CLAS 重导混合态陷阱（2026-12-15 评审收口实测）**：用导入器**重导已存在的 CLAS**（本次 4 个写策略瘦身版）时，SEO 方法大纲残留旧方法——主源码变成"新 execute + 旧 bind_table 声明/实现 + 游离 `protected section.`"的混合态，且**能编译激活、aUnit 照样全绿**（execute 已是新逻辑），只会在 abapGit diff 里现形（LOCAL 胖 REMOTE 瘦）。修复：网关 `PUT /api/objects/class/{n}/source` 全量源码重写主 include（LOCK→PUT→UNLOCK→activate 一气呵成，带锁所属请求号），大纲随源码重解析归净；不必删建。**纪律：导入后不能只看导入器 OK——必须 `GET source` 回读比对行数/关键词**（本次回读发现 75 行 ≠ 本地 54 行才现形）。

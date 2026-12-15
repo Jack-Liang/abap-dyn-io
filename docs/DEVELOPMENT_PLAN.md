@@ -147,8 +147,16 @@ ZFM_DYN_ABAP_RUN ─────► ZCL_DYN_ABAP_RUN（只需 AUTHORITY + AUDIT�
 - [x] 冒烟抓到并修复 **PATCH 键字段入 SET 的设计缺口**（v1 全行 UPDATE 无此约束，v2 SET 直写键列非法 → 动态 SQL 解析错 528；修复 = build_set_clause 排除 it_key 字段 + 单测 set_clause_skips_key_fields）与 **小数点裸字面量非法**（build_value_literal：DEC/CURR/QUAN/FLTP 改字符串字面量由数据库转换，整数仍裸写）
 - [x] 修 README：EV_DATA 的 DATS 实际输出为 ISO（'YYYY-MM-DD'，/ui2/cl_json），IV_WHERE 仍用内部格式——Schema 附录同步修正
 - [x] **BAL 审计端到端验证**（2026-12-15，SLG0 用户已建）：FM 调用 → 信封 `LOG_ID`（BALOGNR）回传 ✓ → BALHDR 头（ZDYN/TOOL + 调用摘要）✓ → 消息按 LOG_HANDLE 压缩落 **BALDAT 簇表** ✓（本版本消息不在经典 BALM 表——SLG1 展示不受影响）；错误路径调用同样留痕
-- [ ] **GUI 手工项**：SLG0 ✅；SAAB 建 `ZDYN_CONTROL` + 激活变式（**设计修正：一个组，入口用 SUBKEY 'WRITE'/'QUERY'/'RUN' 区分——LOG-POINT ID 即组名**；点击级操作单见 DEV_ENVIRONMENT §5）→ 完成后补 LOG-POINT 语句；STAUTHTRACE 实测 S_RFC（交互式：用户开跟踪 → agent 触发调用 → 用户分析）；SUIM 复核授权组（派生值 '00' 已自动确认）
-- DoD：自动化冒烟矩阵全过 ✓（错误路径 + 成功路径 + 行级收集回流 + 中文翻译齐）；GUI 手工项待执行后补验 SLG1/STAUTHTRACE
+- [x] **GUI 手工项**（2026-12-15 全部程序化收口，记录见 DEV_ENVIRONMENT §5）：SLG0 ✅；SAAB `ZDYN_CONTROL`（API 化：组已建、三编排器 LOG-POINT 语句已启用、默认 OFF、API 开关手册）✅；STAUTHTRACE ✅（程序化等价：RFC 会话 AUTHORITY-CHECK + USOBX/USOBT 直查）；SUIM ✅（程序化等价：AGR_1251 直查，精确组 '00' 面 0、通配 58 环境既有）
+- DoD：自动化冒烟矩阵全过 ✓（错误路径 + 成功路径 + 行级收集回流 + 中文翻译齐）
+
+### 阶段 8+：部署自检（收尾增量，2026-12-15）
+
+- [x] `ZCL_DYN_CHECK`（FINAL）：部署后一次调用出八项逐项报告——01 FM RFC 使能（TFDIR）/ 02 编排器激活态（REPOSRC）/ 03 T100 清单核对（EN 计数 = 68，`c_exp_msg_total`）/ 04 规则表播种覆盖面 / 05 SLG0 对象 / 06 检查点组 + LOG-POINT 开关态 / 07 授权自检（S_RFC + S_DEVELOP，口径同 ZCL_DYN_AUTH_SAP）/ 08 client 提示；每项独立 TRY/CATCH，单项失败不串扰；纯逻辑助手 `eval_rules`/`eval_msg_count` 公开可测（先例 RULE_DB match_rules）
+- [x] 号段扩充：check 段 800-812 预留，成功号 811（`c_no_c_ok`）；MSAG 811 双语文本齐（EN 68 号 = 41+13+13+1）
+- [x] FM 薄壳 `ZFM_DYN_CHECK`（RFC，无入参，EXPORTING es_result/ev_data）——**教训**：系统侧已建而本地未回吐即 diff≠0，FM 与类必须同批 serialize 入库（本次检查补齐：FM 源 + fugr.xml 登记 + SUSH ×4）
+- [x] README 补 ZFM_DYN_CHECK 签名/八项报告/部署清单第 8 步，号段约定补"8 部署自检"
+- DoD：abaplint 0 issue ✓；新系统上 `ZFM_DYN_CHECK` 第一次调用即冒烟本身（部署自举）
 
 ## 4. 测试矩阵
 

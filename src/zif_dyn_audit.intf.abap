@@ -7,8 +7,8 @@ INTERFACE zif_dyn_audit
 * 职责边界：BAL 元数据通道走本接口（常开）；ACID 检查点组
 * ZDYN_CONTROL 的 LOG-POINT 完整载荷在编排器入口另行直发，不经本接口
 * （SAAB 变式按需开）。
-* rv_log_id 为 BAL 日志关联号（uuid32），由编排器放进
-* ZDYN_S_RESULT-LOG_ID 回传调用方；取不到时为空。
+* rv_log_id 为 BAL 日志号（BALOGNR，与 ZDYN_S_RESULT-LOG_ID 同型），
+* 由编排器放进信封回传调用方；取不到时为空。
 *----------------------------------------------------------------------*
   METHODS log_call
     IMPORTING iv_tool          TYPE string

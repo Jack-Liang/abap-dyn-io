@@ -23,7 +23,7 @@ CLASS zcl_dyn_abap_run DEFINITION
 *   运行期异常：TRY/CATCH 包住 PERFORM，异常跨程序边界传回后取
 *   previous->get_text( )，转 710 文本返回，不产生 ST22 dump；只能兜住
 *   基于类的异常（ASSERT 失败 / MESSAGE A,X / 内核错误仍 dump）。
-*   入口审计走 BAL；LOG-POINT 载荷待 SAAB 手工项 ZDYN_CONTROL 后启用。
+*   入口审计走 BAL + 入口 LOG-POINT（ZDYN_CONTROL SUBKEY 'RUN'，默认 OFF）。
 *----------------------------------------------------------------------*
     CLASS-METHODS create
       IMPORTING io_auth            TYPE REF TO zif_dyn_authority OPTIONAL
@@ -152,7 +152,7 @@ CLASS zcl_dyn_abap_run IMPLEMENTATION.
       fail( EXPORTING iv_no = zif_dyn_msg_no=>c_no_r_s_develop_missing CHANGING cs_result = es_result ).
       RETURN.
     ENDIF.
-    " BAL 审计入口（LOG-POINT 载荷待 SAAB 手工项后启用）
+    " BAL 审计入口（完整载荷留痕见入口 LOG-POINT，SUBKEY 'RUN'）
     es_result-log_id = mo_audit->log_call( iv_tool          = 'RUN'
                                            iv_params_summary = |chars={ strlen( iv_source ) }| ).
 

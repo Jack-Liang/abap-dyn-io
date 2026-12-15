@@ -6,7 +6,8 @@ CLASS zcl_dyn_json_rows DEFINITION
   PUBLIC SECTION.
 *----------------------------------------------------------------------*
 * 「行集合」JSON 解析（v2）：实现 ZIF_DYN_ROW_SOURCE，解析逻辑与 v1
-* 一致，类型权威定义在接口上（类内用 ALIASES 保持原引用不变）。
+* 一致，类型权威定义在接口上（类内用 zif_dyn_row_source=> 全名引用，
+* 不用 ALIASES——abaplint 对 ALIASES 报 parser_error，DEV_ENV §8）。
 *   合法形态：顶层数组，每个元素一个行对象
 *                 [{"MANDT":"001","ID":1,"NAME":"a"},{"ID":2,"NAME":"b"}]
 *             或单个行对象

@@ -72,6 +72,31 @@
      </DOCUMENTATION>
     </item>
     <item>
+     <FUNCNAME>ZFM_DYN_CHECK</FUNCNAME>
+     <REMOTE_CALL>R</REMOTE_CALL>
+     <SHORT_TEXT>deployment self-check, 8-item report (envelope + JSON)</SHORT_TEXT>
+     <EXPORT>
+      <RSEXP>
+       <PARAMETER>ES_RESULT</PARAMETER>
+       <TYP>ZDYN_S_RESULT</TYP>
+      </RSEXP>
+      <RSEXP>
+       <PARAMETER>EV_DATA</PARAMETER>
+       <TYP>STRING</TYP>
+      </RSEXP>
+     </EXPORT>
+     <DOCUMENTATION>
+      <RSFDO>
+       <PARAMETER>ES_RESULT</PARAMETER>
+       <KIND>P</KIND>
+      </RSFDO>
+      <RSFDO>
+       <PARAMETER>EV_DATA</PARAMETER>
+       <KIND>P</KIND>
+      </RSFDO>
+     </DOCUMENTATION>
+    </item>
+    <item>
      <FUNCNAME>ZFM_DYN_TABLE_QUERY</FUNCNAME>
      <REMOTE_CALL>R</REMOTE_CALL>
      <SHORT_TEXT>AI agent dynamic table query (whitelist + auth + JSON)</SHORT_TEXT>

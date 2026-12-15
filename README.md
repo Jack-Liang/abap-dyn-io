@@ -2,7 +2,7 @@
 
 给 AI agent / 外部系统用的三个 RFC 能力：**按白名单动态写表**（全量错误收集）、**按白/黑名单动态查询表**（信封化错误）、**在内存里生成并执行 ABAP**（三态模式）。
 
-SAP 侧命名与仓库对齐：包 `ZABAP-DYN-IO`、函数组 `ZAI_DYN`（S_RFC 授权范围，v2 不变）、三个 RFC 入口 `ZFM_DYN_TABLE_WRITE` / `ZFM_DYN_TABLE_QUERY` / `ZFM_DYN_ABAP_RUN`。abapGit 格式（`/src/` + `FOLDER_LOGIC=PREFIX`）。
+SAP 侧命名与仓库对齐：包 `ZABAP-DYN-IO`、函数组 `ZAI_DYN`（S_RFC 授权范围，v2 不变）、三个 RFC 业务入口 `ZFM_DYN_TABLE_WRITE` / `ZFM_DYN_TABLE_QUERY` / `ZFM_DYN_ABAP_RUN`，另加一个部署自检入口 `ZFM_DYN_CHECK`（无入参，新系统导入后一次调用核对部署面）。abapGit 格式（`/src/` + `FOLDER_LOGIC=PREFIX`）。
 
 > ⚠️ `ZFM_DYN_ABAP_RUN` 等价于"以 RFC 用户身份执行任意 ABAP"，唯一防线是一条 `S_DEVELOP`（OBJNAME=ZAI_DYN），请先读[已知限制与风险](#已知限制与风险)再决定它进哪个 client。
 > ⚠️ `ZFM_DYN_TABLE_QUERY` 的 `IV_WHERE` 是原样进动态 WHERE 的通用查询面，只靠规则表 + `S_TABU_DIS 03` 圈面。
@@ -31,11 +31,12 @@ SAP 侧命名与仓库对齐：包 `ZABAP-DYN-IO`、函数组 `ZAI_DYN`（S_RFC 
 | 对象 | 类型 | 说明 |
 |---|---|---|
 | `ZABAP-DYN-IO` | DEVC | 包 |
-| `ZAI_DYN` | FUGR | 函数组，承载三个 RFC 薄壳；S_RFC 授权范围 |
+| `ZAI_DYN` | FUGR | 函数组，承载四个 RFC 薄壳（三业务入口 + 部署自检）；S_RFC 授权范围 |
 | `ZFM_DYN_TABLE_WRITE` | FM（RFC） | 写薄壳，逻辑在 `ZCL_DYN_TABLE_WRITE` |
 | `ZFM_DYN_TABLE_QUERY` | FM（RFC） | 查询薄壳（v2 改名，原 `ZFM_DYN_TAB_QUERY`） |
 | `ZFM_DYN_ABAP_RUN` | FM（RFC） | 内存执行薄壳（v2 改名，原 `ZFM_ABAP_RUN_MEM`） |
-| SUSH ×3 | SUSH | USOBX 记录（S_RFC 挂三个 FM） |
+| `ZFM_DYN_CHECK` | FM（RFC） | 部署自检薄壳（无入参；八项报告 = 信封 + JSON） |
+| SUSH ×4 | SUSH | USOBX 记录（S_RFC 挂四个 FM） |
 
 **编排器（FINAL，流程与提交决策）**
 
@@ -68,6 +69,7 @@ SAP 侧命名与仓库对齐：包 `ZABAP-DYN-IO`、函数组 `ZAI_DYN`（S_RFC 
 | `ZCL_DYN_AUTH_SAP` | CLAS | S_TABU_DIS 02/03 + S_DEVELOP |
 | `ZCL_DYN_AUDIT_BAL` | CLAS | BAL 审计（ZDYN/TOOL），返回 BALOGNR |
 | `ZCL_DYN_MESSAGE` | CLAS | T100 渲染出口（无前缀协议） |
+| `ZCL_DYN_CHECK` | CLAS | 部署自检（八项报告，`run` 逐项 + `run_full` 信封+JSON） |
 
 **DDIC 契约（信封 / 错误收集 / 规则表 / 消息）**
 
@@ -78,7 +80,7 @@ SAP 侧命名与仓库对齐：包 `ZABAP-DYN-IO`、函数组 `ZAI_DYN`（S_RFC 
 | `ZDYN_S_FIELD_META`+`ZDYN_T_FIELD_META` | INTTAB/TTYP | query 字段元数据出参 |
 | `ZDYN_T_FIELDNAME` | TTYP | query 字段子集入参 |
 | `ZDYN_TAB_RULES` | TABL | 访问规则表（写白名单 + 查询白/黑名单 + MAX_ROW + QUERY_MAX_ROW），TOBJ 随包 |
-| `ZDYN_MSG` | MSAG | 消息类（主语言英文 + 中文翻译）：writer 500-540、query 600-612、runner 700-712 |
+| `ZDYN_MSG` | MSAG | 消息类（主语言英文 + 中文翻译）：writer 500-540、query 600-612、runner 700-712、check 811（共 68 号） |
 | `ZDYN_CONTROL` | ACID | LOG-POINT 检查点组（随包，三编排器 LOG-POINT 编译期依赖；默认 OFF） |
 
 约定：**逻辑全部在类里，FM 只是薄壳**。FM 签名冻结，改行为请改类。
@@ -97,6 +99,7 @@ ZFM_DYN_TABLE_WRITE ──► ZCL_DYN_TABLE_WRITE ─┬─ ZIF_DYN_ROW_SOURCE  
                                                         ZCL_DYN_ROW_BINDER）
 ZFM_DYN_TABLE_QUERY ──► ZCL_DYN_TABLE_QUERY（六步：准入→授权→结构→列解析→SELECT→JSON）
 ZFM_DYN_ABAP_RUN   ──► ZCL_DYN_ABAP_RUN（wrap→limit→syntax→generate→execute）
+ZFM_DYN_CHECK      ──► ZCL_DYN_CHECK（部署自检：八项逐项报告，run→run_full）
 
 共用：ZIF_DYN_MSG_NO（号段常量）、ZCL_DYN_MESSAGE（无前缀渲染 + 信封失败出口）、
       ZCL_DYN_ROW_BINDER（行装配）、BAL 审计（常开）+ ACID ZDYN_CONTROL LOG-POINT（SAAB 按需开）
@@ -324,6 +327,32 @@ CALL FUNCTION 'ZFM_DYN_ABAP_RUN'
 | 711 | 成功 | 执行完成（N 行，池名在 `EV_PROG`） |
 | 712 | 信封 | IV_RUNMODE 非法 |
 
+## ZFM_DYN_CHECK
+
+部署自检：新系统导入 + 配置完成后一次调用，返回八项逐项报告（无入参；JSON 明细在 `EV_DATA`，信封 `MSG_NO=811`）。
+
+### 签名（v2，冻结）
+
+| 参数 | 类型 | 说明 |
+|---|---|---|
+| `ES_RESULT` | ZDYN_S_RESULT | 信封（count = 报告项数，成功号 811） |
+| `EV_DATA` | STRING | 报告 JSON 数组（check/status/detail） |
+
+### 八项报告
+
+| # | 检查项 | 失败/降级含义 |
+|---|---|---|
+| 01 | 三个业务 FM 的 RFC 使能态（TFDIR-FMODE=R） | F：FM 缺失或未 RFC 使能 |
+| 02 | 三个编排器类激活态（REPOSRC R3STATE=A） | F：类未激活（导入不完整） |
+| 03 | `ZDYN_MSG` T100（EN）计数 = 68 | F：消息 XML 与号段常量漂移 |
+| 04 | 规则表播种覆盖面（当前 client：总行/写放行/查放行） | W：空表或全关（按设计关闸，提醒播种） |
+| 05 | SLG0 日志对象 `ZDYN`/`TOOL` 已建 | W：BAL 审计静默降级（log_id 空） |
+| 06 | 检查点组 `ZDYN_CONTROL` 存在 + LOG-POINT 开关态 | F：编译期依赖未满足 |
+| 07 | 授权自检（当前 RFC 用户：S_RFC + S_DEVELOP） | F/W：S_RFC 缺 → F；仅 S_DEVELOP 缺 → W（生产 client 预期） |
+| 08 | client 策略提示（runner 仅 dev/test client） | O：提示性 |
+
+status 取值：`O` = 通过 / `W` = 提醒（不阻断）/ `F` = 失败。每项独立 TRY/CATCH，单项内部错误不影响其余项。新系统上第一次调用即冒烟本身。
+
 ## 访问规则表 `ZDYN_TAB_RULES`
 
 writer 和 query 共用，键 `MANDT + TABNAME`（按 client 隔离）。
@@ -358,6 +387,7 @@ writer 和 query 共用，键 `MANDT + TABNAME`（按 client 隔离）。
 5. **LOG-POINT**：检查点组 `ZDYN_CONTROL` 随包传输（`zdyn_control.acid.xml`，abapGit 含 ACID 序列化器；导入后组即存在、默认 OFF）。按需经 API 激活（见「审计与留痕」）。
 6. **专用 RFC 服务用户**：最小授权集 `S_RFC` + `S_TABU_DIS`（02/03 按需）；runner 仅 dev client 附加 `S_DEVELOP`。
 7. **client 选择**：`ZFM_DYN_ABAP_RUN` 建议只在开发/测试 client 启用。
+8. **部署自检**：以上步骤完成后调用 `ZFM_DYN_CHECK`（无入参），八项报告一次核对 FM 使能/类激活/T100 清单/规则播种/SLG0/检查点组/授权/client 提示；任何 `F` 项先处理后上线。
 
 ## 已知限制与风险
 
@@ -485,7 +515,7 @@ print(result["EV_OUT"], result["EV_PROG"], result["ES_RESULT"]["MSG_NO"])   # su
 - **FM 签名冻结**：加参数必须删除重建；RFC 参数全 `VALUE()`，签名不接受 `TYPE c LENGTH n`（用 DDIC 元素如 char3）。
 - **不要随手改 runner 的 `OBJNAME`（现值 `ZAI_DYN`）**，否则已授出的权限全部失效。
 - 动态 WHERE/SET 值一律经 `ZCL_DYN_META_DDIC` 的 `build_key_where`/`build_literal`（转义红线），禁止字符串直拼；主键为空报错，禁止跳过条件。
-- **错误文本走消息类 `ZDYN_MSG`**，号经 `zif_dyn_msg_no=>c_*` 常量，代码里禁裸数字与手拼句子。号段约定：**百位段按工具分**（5 写 / 6 查 / 7 跑），`'000'` 保留为无号文本错误（原话在 message），538-540 为三入口共用号（审计/字面量/键绑定）；完整清单见三个 FM 的「错误返回」表。新号在所属段内顺延（改号要 XML 与常量两边同改，跑 `ZCL_DYN_MESSAGE` 单测遍历 T100）。
+- **错误文本走消息类 `ZDYN_MSG`**，号经 `zif_dyn_msg_no=>c_*` 常量，代码里禁裸数字与手拼句子。号段约定：**百位段按工具分**（5 写 / 6 查 / 7 跑 / 8 部署自检），`'000'` 保留为无号文本错误（原话在 message），538-540 为三入口共用号（审计/字面量/键绑定）；完整清单见四个 FM 的「错误返回」表。新号在所属段内顺延（改号要 XML 与常量两边同改，跑 `ZCL_DYN_MESSAGE` 单测遍历 T100）。
 - 集成测试：aUnit 走接口替身（零 DDIC 依赖），SQL 落库行为由系统冒烟覆盖。
 - 本地静态检查：仓库根目录 `abaplint`（0 issue 基线）；编译级复核用 ADT syntax（abaplint check_syntax 非全类型检查）。
 
@@ -501,13 +531,14 @@ docs/DEV_ENVIRONMENT.md                        开发环境与同步工作流
 docs/architecture/                            架构图（zdyn-tool-architecture.excalidraw / .png）
 src/
   package.devc.xml                             包描述
-  zai_dyn.fugr.xml                             函数组 + 三个 FM 签名（v2，REMOTE_CALL=R）
+  zai_dyn.fugr.xml                             函数组 + 四个 FM 签名（v2，REMOTE_CALL=R）
   zai_dyn.fugr.saplzai_dyn.abap/.xml           函数组主程序
   zai_dyn.fugr.lzai_dyntop.abap/.xml           全局声明
   zai_dyn.fugr.zfm_dyn_table_write.abap        写薄壳
   zai_dyn.fugr.zfm_dyn_table_query.abap        查询薄壳（v2 改名）
   zai_dyn.fugr.zfm_dyn_abap_run.abap           内存执行薄壳（v2 改名）
-  zif_dyn_msg_no.intf.abap/.xml                号段常量（500-540/600-612/700-712）
+  zai_dyn.fugr.zfm_dyn_check.abap              部署自检薄壳（八项报告）
+  zif_dyn_msg_no.intf.abap/.xml                号段常量（500-540/600-612/700-712/811）
   zif_dyn_row_source.intf.abap/.xml            行集合类型权威定义 + parse
   zif_dyn_table_meta / rule_source / authority / audit / write_mode .intf.*
   zcl_dyn_table_write.clas.*                   写编排器
@@ -521,10 +552,11 @@ src/
   zcl_dyn_auth_sap.clas.*                      授权检查
   zcl_dyn_audit_bal.clas.*                     BAL 审计
   zcl_dyn_message.clas.*                       T100 渲染出口（无前缀）
+  zcl_dyn_check.clas.*                         部署自检（八项报告）
   zdyn_s_result.tabl.xml                       信封结构
   zdyn_s_row_error.tabl.xml / zdyn_t_row_error.ttyp.xml   行错误收集
   zdyn_s_field_meta.tabl.xml / zdyn_t_field_meta.ttyp.xml / zdyn_t_fieldname.ttyp.xml   query 出入参
   zdyn_tab_rules.tabl.xml / zdyn_tab_rulest.tobj.xml      访问规则表 + 维护对象
   zdyn_msg.msag.xml                            消息类（英文主语言 + 中文翻译）
-  zfm_dyn_table_write / zfm_dyn_table_query / zfm_dyn_abap_run  rf.sush.xml   S_RFC 挂载
+  zfm_dyn_table_write / zfm_dyn_table_query / zfm_dyn_abap_run / zfm_dyn_check  rf.sush.xml   S_RFC 挂载 ×4
 ```
