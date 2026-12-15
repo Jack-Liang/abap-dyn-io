@@ -10,6 +10,33 @@
     <STATE>1</STATE>
     <UNICODE>X</UNICODE>
    </VSEOINTERF>
+   <DESCRIPTIONS>
+    <SEOCOMPOTX>
+     <CMPNAME>BUILD_KEY_WHERE</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>WHERE token table from row key values (escaped)</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>BUILD_LITERAL</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Escaped SQL literal per DDIC datatype (red line)</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>GET_KEY_FIELDS</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Key field names in order</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>GET_STRUCT_DESCR</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>RTTI structure descriptor for the table</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>GET_TABLE_META</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Table metadata: existence, type, client column</DESCRIPT>
+    </SEOCOMPOTX>
+   </DESCRIPTIONS>
   </asx:values>
  </asx:abap>
 </abapGit>

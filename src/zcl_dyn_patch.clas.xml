@@ -12,6 +12,28 @@
     <UNICODE>X</UNICODE>
     <WITH_UNIT_TESTS>X</WITH_UNIT_TESTS>
    </VSEOCLASS>
+   <DESCRIPTIONS>
+    <SEOCOMPOTX>
+     <CMPNAME>BUILD_ROW_WHERE</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>WHERE from row key fields (literal-escaped)</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>BUILD_SET_CLAUSE</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>SET token table: key fields excluded, literals escaped</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>CONSTRUCTOR</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Bind meta service for literal construction</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>DATATYPE_FROM_STRUCT</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Resolve field DDIC datatype from RTTI components</DESCRIPT>
+    </SEOCOMPOTX>
+   </DESCRIPTIONS>
   </asx:values>
  </asx:abap>
 </abapGit>

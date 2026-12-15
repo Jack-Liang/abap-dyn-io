@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <abapGit version="v1.0.0" serializer="LCL_OBJECT_CLAS" serializer_version="v1.0.0">
  <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
   <asx:values>
@@ -12,6 +12,63 @@
     <UNICODE>X</UNICODE>
     <WITH_UNIT_TESTS>X</WITH_UNIT_TESTS>
    </VSEOCLASS>
+   <DESCRIPTIONS>
+    <SEOCOMPOTX>
+     <CMPNAME>BUILD_ORDER_BY</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Stable ORDER BY: keys first, selected dedup after</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>COMPUTE_LIMIT</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Min of requested rowcount and per-table QUERY_MAX_ROW</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>CONSTRUCTOR</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Bind injected services (SAP defaults if omitted)</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>CREATE</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Factory: orchestrator with optional injected services</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>FAIL</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Envelope failure with T100 message (6xx)</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>FILL_META</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>ET_FIELDS from DDIC: name/key/inttype/length/text</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>FLATTEN_COMPONENTS</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Flatten nested RTTI components to a flat list</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>QUERY</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Query entry: gate, auth, resolve, SELECT, JSON (six steps)</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>RESOLVE_FIELDS</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Resolve field subset vs RTTI (602/603)</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>ROWS_TO_JSON</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Serialize rows to uppercase-key JSON (/ui2/cl_json)</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>SELECT_DATA</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Dynamic SELECT: cols x where variants, strict SQL</DESCRIPT>
+    </SEOCOMPOTX>
+   </DESCRIPTIONS>
   </asx:values>
  </asx:abap>
 </abapGit>

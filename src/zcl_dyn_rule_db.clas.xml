@@ -12,6 +12,18 @@
     <UNICODE>X</UNICODE>
     <WITH_UNIT_TESTS>X</WITH_UNIT_TESTS>
    </VSEOCLASS>
+   <DESCRIPTIONS>
+    <SEOCOMPOTX>
+     <CMPNAME>LOAD_RULES</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Load ZDYN_TAB_RULES rows for target table</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>MATCH_RULES</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Match rules: CP wildcard, deny first, self-ref excluded</DESCRIPT>
+    </SEOCOMPOTX>
+   </DESCRIPTIONS>
   </asx:values>
  </asx:abap>
 </abapGit>

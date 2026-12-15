@@ -10,6 +10,23 @@
     <STATE>1</STATE>
     <UNICODE>X</UNICODE>
    </VSEOINTERF>
+   <DESCRIPTIONS>
+    <SEOCOMPOTX>
+     <CMPNAME>CHECK_QUERY_ALLOWED</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Query gate: whitelist, blacklist, wildcard (deny first)</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>GET_QUERY_MAX</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>QUERY_MAX_ROW cap for the exact table key</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>GET_WRITE_RULE</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Writer rule: allow flag, MAX_ROW, expiry; EV_NO on reject</DESCRIPT>
+    </SEOCOMPOTX>
+   </DESCRIPTIONS>
   </asx:values>
  </asx:abap>
 </abapGit>

@@ -269,6 +269,9 @@ CLASS zcl_dyn_abap_run IMPLEMENTATION.
       ev_lines = ev_lines + 1.
       APPEND |  { lv_line }| TO et_src.
     ENDLOOP.
+    " PERFORM ... IF FOUND 不重置 sy-subrc：用户最后一条语句若留下 subrc<>0
+    " （如空表 LOOP AT），会泄漏给 execute_pool 误报 710 池丢失——成功路径归零
+    APPEND '  sy-subrc = 0.' TO et_src.
     APPEND 'ENDFORM.' TO et_src.
   ENDMETHOD.
 

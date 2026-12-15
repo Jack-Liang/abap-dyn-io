@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <abapGit version="v1.0.0" serializer="LCL_OBJECT_CLAS" serializer_version="v1.0.0">
  <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
   <asx:values>
@@ -12,6 +12,58 @@
     <UNICODE>X</UNICODE>
     <WITH_UNIT_TESTS>X</WITH_UNIT_TESTS>
    </VSEOCLASS>
+   <DESCRIPTIONS>
+    <SEOCOMPOTX>
+     <CMPNAME>CHECK_WRAPPER</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Reject PROGRAM/FORM/ENDFORM in caller source</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>CONSTRUCTOR</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Bind injected auth/audit services</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>CREATE</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Factory: runner with optional injected services</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>EXECUTE_POOL</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>PERFORM run IN PROGRAM pool; catch exceptions (710)</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>FAIL</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Envelope failure with T100 message (7xx)</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>GENERATE</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>GENERATE SUBROUTINE POOL (706/707)</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>NORMALIZE</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Split source into lines, count caller lines (704)</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>RUN</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Run entry: RUN/GEN/CHK pipeline on subroutine pool</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>SYNTAX_CHECK</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>SYNTAX-CHECK wrapper; remap error line to caller (705)</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>WRAP</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Wrap caller lines into REPORT/FORM run template</DESCRIPT>
+    </SEOCOMPOTX>
+   </DESCRIPTIONS>
   </asx:values>
  </asx:abap>
 </abapGit>

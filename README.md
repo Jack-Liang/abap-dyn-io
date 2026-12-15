@@ -24,32 +24,61 @@ SAP 侧命名与仓库对齐：包 `ZABAP-DYN-IO`、函数组 `ZAI_DYN`（S_RFC 
 
 ## 对象清单
 
+按功能分六组，与「架构」一节的分层一一对应。
+
+**RFC 入口（薄壳层，签名冻结）**
+
 | 对象 | 类型 | 说明 |
 |---|---|---|
 | `ZABAP-DYN-IO` | DEVC | 包 |
-| `ZAI_DYN` | FUGR | 函数组，承载三个 RFC 薄壳 |
+| `ZAI_DYN` | FUGR | 函数组，承载三个 RFC 薄壳；S_RFC 授权范围 |
 | `ZFM_DYN_TABLE_WRITE` | FM（RFC） | 写薄壳，逻辑在 `ZCL_DYN_TABLE_WRITE` |
-| `ZFM_DYN_TABLE_QUERY` | FM（RFC） | 查询薄壳，逻辑在 `ZCL_DYN_TABLE_QUERY`（v2 改名，原 `ZFM_DYN_TAB_QUERY`） |
-| `ZFM_DYN_ABAP_RUN` | FM（RFC） | 内存执行薄壳，逻辑在 `ZCL_DYN_ABAP_RUN`（v2 改名，原 `ZFM_ABAP_RUN_MEM`） |
-| `ZIF_DYN_*` ×7 | INTF | 注入接口：`MSG_NO`（号段常量）/ `ROW_SOURCE`（行集合类型权威定义）/ `TABLE_META` / `RULE_SOURCE` / `AUTHORITY` / `AUDIT` / `WRITE_MODE` |
+| `ZFM_DYN_TABLE_QUERY` | FM（RFC） | 查询薄壳（v2 改名，原 `ZFM_DYN_TAB_QUERY`） |
+| `ZFM_DYN_ABAP_RUN` | FM（RFC） | 内存执行薄壳（v2 改名，原 `ZFM_ABAP_RUN_MEM`） |
+| SUSH ×3 | SUSH | USOBX 记录（S_RFC 挂三个 FM） |
+
+**编排器（FINAL，流程与提交决策）**
+
+| 对象 | 类型 | 说明 |
+|---|---|---|
 | `ZCL_DYN_TABLE_WRITE` | CLAS | 写编排器（入参校验→准入→解析→全量校验→策略→提交决策） |
 | `ZCL_DYN_TABLE_QUERY` | CLAS | 查询编排器（六步流水 + 609 授权 + QUERY_MAX_ROW + 稳定排序） |
 | `ZCL_DYN_ABAP_RUN` | CLAS | 内存执行编排器（wrap/limit/syntax/generate/execute 步骤化） |
-| `ZCL_DYN_INSERT/_UPDATE/_DELETE/_MODIFY/_PATCH` | CLAS | 5 个写策略（CASE 工厂创建，PATCH 走 SET 直写；行装配共享 `ZCL_DYN_ROW_BINDER`） |
-| `ZCL_DYN_ROW_BINDER` | CLAS | 行集合→行/内表共享装配（ASSIGN+转换+MANDT 兜底+518/519 收集，静态工具类） |
+
+**写策略与行装配**
+
+| 对象 | 类型 | 说明 |
+|---|---|---|
+| `ZCL_DYN_INSERT/_UPDATE/_DELETE/_MODIFY/_PATCH` | CLAS | 5 个写策略（CASE 工厂创建，PATCH 走 SET 直写） |
+| `ZCL_DYN_ROW_BINDER` | CLAS | 行集合→行/内表共享装配（ASSIGN+转换+MANDT 兜底+518/519 收集，静态工具类，策略 ×5 共用） |
+
+**注入接口（依赖倒置，aUnit 替身的缝）**
+
+| 对象 | 类型 | 说明 |
+|---|---|---|
+| `ZIF_DYN_*` ×7 | INTF | `MSG_NO`（号段常量）/ `ROW_SOURCE`（行集合类型权威定义）/ `TABLE_META` / `RULE_SOURCE` / `AUTHORITY` / `AUDIT` / `WRITE_MODE` |
+
+**领域服务（SAP 实现，经接口注入）**
+
+| 对象 | 类型 | 说明 |
+|---|---|---|
 | `ZCL_DYN_JSON_ROWS` | CLAS | `IV_DATA` 的 JSON 解析（实现 `ZIF_DYN_ROW_SOURCE`，parse 可重入） |
 | `ZCL_DYN_META_DDIC` | CLAS | DD02L/DD03L/RTTI 封装 + `build_key_where`/`build_literal`（转义红线） |
 | `ZCL_DYN_RULE_DB` | CLAS | `ZDYN_TAB_RULES` 读取 + 匹配（CP 通配/deny 优先/自引用排除） |
 | `ZCL_DYN_AUTH_SAP` | CLAS | S_TABU_DIS 02/03 + S_DEVELOP |
 | `ZCL_DYN_AUDIT_BAL` | CLAS | BAL 审计（ZDYN/TOOL），返回 BALOGNR |
 | `ZCL_DYN_MESSAGE` | CLAS | T100 渲染出口（无前缀协议） |
+
+**DDIC 契约（信封 / 错误收集 / 规则表 / 消息）**
+
+| 对象 | 类型 | 说明 |
+|---|---|---|
 | `ZDYN_S_RESULT` | INTTAB | 信封：success / msg_no / message / count / log_id |
 | `ZDYN_S_ROW_ERROR`+`ZDYN_T_ROW_ERROR` | INTTAB/TTYP | 行级错误收集（row / msg_no / message） |
 | `ZDYN_S_FIELD_META`+`ZDYN_T_FIELD_META` | INTTAB/TTYP | query 字段元数据出参 |
 | `ZDYN_T_FIELDNAME` | TTYP | query 字段子集入参 |
 | `ZDYN_TAB_RULES` | TABL | 访问规则表（写白名单 + 查询白/黑名单 + MAX_ROW + QUERY_MAX_ROW），TOBJ 随包 |
 | `ZDYN_MSG` | MSAG | 消息类（主语言英文 + 中文翻译）：writer 500-540、query 600-612、runner 700-712 |
-| SUSH ×3 | SUSH | USOBX 记录（S_RFC 挂三个 FM） |
 
 约定：**逻辑全部在类里，FM 只是薄壳**。FM 签名冻结，改行为请改类。
 

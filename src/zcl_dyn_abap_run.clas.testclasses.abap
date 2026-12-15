@@ -50,6 +50,7 @@ CLASS ltcl_run_flow DEFINITION FINAL
     METHODS t_gen_ok FOR TESTING.
     METHODS t_run_ok FOR TESTING.
     METHODS t_run_runtime_error FOR TESTING.
+    METHODS t_run_subrc_leak FOR TESTING.
     METHODS t_audit_called FOR TESTING.
 ENDCLASS.
 
@@ -157,6 +158,23 @@ CLASS ltcl_run_flow IMPLEMENTATION.
     cl_abap_unit_assert=>assert_false( ls_res-success ).
     cl_abap_unit_assert=>assert_equals( exp = zif_dyn_msg_no=>c_no_r_runtime_error act = ls_res-msg_no ).
     cl_abap_unit_assert=>assert_equals( exp = 'partial' act = lv_out ).
+  ENDMETHOD.
+
+  METHOD t_run_subrc_leak.
+    " 回归（2026-12-15）：PERFORM IF FOUND 不重置 sy-subrc，用户最后一条语句
+    " 留下 subrc<>0（空表 LOOP AT）曾泄漏成假 710 池丢失——包装已强制归零
+    DATA ls_res TYPE zdyn_s_result.
+    DATA lv_out TYPE string.
+    DATA lv_src TYPE string.
+    lv_src = |DATA lt_e TYPE string_table.\n| &&
+             |LOOP AT lt_e INTO DATA(lv_x). ENDLOOP.\n| &&
+             |cv_out = 'leak-fixed'.|.
+    mo_cut->run( EXPORTING iv_source = lv_src
+                 IMPORTING es_result = ls_res ev_out = lv_out ).
+    cl_abap_unit_assert=>assert_true( act = ls_res-success
+                                     msg = |msg_no={ ls_res-msg_no }; { ls_res-message }| ).
+    cl_abap_unit_assert=>assert_equals( exp = zif_dyn_msg_no=>c_no_r_executed act = ls_res-msg_no ).
+    cl_abap_unit_assert=>assert_equals( exp = 'leak-fixed' act = lv_out ).
   ENDMETHOD.
 
   METHOD t_audit_called.

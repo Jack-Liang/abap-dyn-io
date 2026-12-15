@@ -10,6 +10,13 @@
     <STATE>1</STATE>
     <UNICODE>X</UNICODE>
    </VSEOINTERF>
+   <DESCRIPTIONS>
+    <SEOCOMPOTX>
+     <CMPNAME>LOG_CALL</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>BAL audit entry; returns BALOGNR (empty if degraded)</DESCRIPT>
+    </SEOCOMPOTX>
+   </DESCRIPTIONS>
   </asx:values>
  </asx:abap>
 </abapGit>

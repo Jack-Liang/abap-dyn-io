@@ -12,6 +12,23 @@
     <UNICODE>X</UNICODE>
     <WITH_UNIT_TESTS>X</WITH_UNIT_TESTS>
    </VSEOCLASS>
+   <DESCRIPTIONS>
+    <SEOCOMPOTX>
+     <CMPNAME>BUILD_VALUE_LITERAL</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Escaped literal; quoted for DEC/CURR/QUAN/FLTP (539)</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>IS_CHARLIKE_TYPE</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>True for character-like DDIC datatypes</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>IS_NUMERIC_TYPE</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>True for numeric datatypes allowed bare in SET</DESCRIPT>
+    </SEOCOMPOTX>
+   </DESCRIPTIONS>
   </asx:values>
  </asx:abap>
 </abapGit>

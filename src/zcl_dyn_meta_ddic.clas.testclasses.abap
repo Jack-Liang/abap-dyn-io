@@ -15,7 +15,7 @@ CLASS ltcl_meta_literals DEFINITION FINAL
     METHODS char_key_escaped FOR TESTING.
     METHODS numc_key_quoted FOR TESTING.
     METHODS int_key_bare FOR TESTING.
-    METHODS dec_key_bare FOR TESTING.
+    METHODS dec_key_quoted FOR TESTING.
     METHODS multi_key_joined_for_test FOR TESTING.
     METHODS raw_key_rejected FOR TESTING.
     METHODS missing_field_rejected FOR TESTING.
@@ -82,8 +82,10 @@ CLASS ltcl_meta_literals IMPLEMENTATION.
                                         act = lv_where ).
   ENDMETHOD.
 
-  METHOD dec_key_bare.
-    " DEC 小数按内部格式裸写（不重排千分位）
+  METHOD dec_key_quoted.
+    " DEC 小数走引号字符串字面量（2026-12-15 阶段8 修正：裸小数点会被
+    " 动态 SQL 解析器在点号处切开，只有引号字符串可解析）；
+    " P 类型内部格式两位小数（'1.5' -> '1.50'），断言用精确相等
     DATA lo_meta TYPE REF TO zif_dyn_table_meta.
     lo_meta = NEW zcl_dyn_meta_ddic( ).
     DATA lr_row TYPE REF TO ty_test_row.
@@ -96,7 +98,8 @@ CLASS ltcl_meta_literals IMPLEMENTATION.
                                                          ir_row   = lr_row
                                                IMPORTING ev_error = lv_err ).
     cl_abap_unit_assert=>assert_initial( lv_err ).
-    cl_abap_unit_assert=>assert_true( xsdbool( lv_where CS 'F_DEC = 1.5' ) ).
+    cl_abap_unit_assert=>assert_equals( exp = `F_DEC = '1.50'`
+                                        act = lv_where ).
   ENDMETHOD.
 
   METHOD multi_key_joined_for_test.

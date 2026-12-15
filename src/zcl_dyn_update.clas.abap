@@ -52,3 +52,4 @@ CLASS zcl_dyn_update IMPLEMENTATION.
     rv_subrc = sy-subrc.
   ENDMETHOD.
 ENDCLASS.
+

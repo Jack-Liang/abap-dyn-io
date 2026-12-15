@@ -53,3 +53,4 @@ CLASS zcl_dyn_delete IMPLEMENTATION.
     rv_subrc = sy-subrc.
   ENDMETHOD.
 ENDCLASS.
+

@@ -10,6 +10,13 @@
     <STATE>1</STATE>
     <UNICODE>X</UNICODE>
    </VSEOINTERF>
+   <DESCRIPTIONS>
+    <SEOCOMPOTX>
+     <CMPNAME>PARSE</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Parse row set payload (JSON) into typed rows</DESCRIPT>
+    </SEOCOMPOTX>
+   </DESCRIPTIONS>
   </asx:values>
  </asx:abap>
 </abapGit>

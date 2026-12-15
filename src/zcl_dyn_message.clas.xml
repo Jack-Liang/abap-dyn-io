@@ -12,6 +12,33 @@
     <UNICODE>X</UNICODE>
     <WITH_UNIT_TESTS>X</WITH_UNIT_TESTS>
    </VSEOCLASS>
+   <DESCRIPTIONS>
+    <SEOCOMPOTX>
+     <CMPNAME>ERROR</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Render T100 as E message text (no prefix)</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>FILL_ERROR</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>T100 failure into envelope (success empty + msg_no)</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>FILL_TEXT</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Text failure into envelope (msg_no=&apos;000&apos;)</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>RENDER</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Render T100 message with placeholders + detail suffix</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>SUCCESS</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Render T100 as S message text (no prefix)</DESCRIPT>
+    </SEOCOMPOTX>
+   </DESCRIPTIONS>
   </asx:values>
  </asx:abap>
 </abapGit>

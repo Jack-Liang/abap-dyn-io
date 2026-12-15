@@ -54,3 +54,4 @@ CLASS zcl_dyn_insert IMPLEMENTATION.
     rv_subrc = sy-subrc.    " ACCEPTING DUPLICATE KEYS：恒 0
   ENDMETHOD.
 ENDCLASS.
+

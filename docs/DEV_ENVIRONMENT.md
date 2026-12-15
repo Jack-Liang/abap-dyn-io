@@ -48,9 +48,19 @@ a4h（ABAP Platform 816，dev client）
 
 **CLAS 导入完整性纪律（2026-12-15 实测）**：导入 CLAS 必须带**全三元组**（`.clas.abap` + `.clas.testclasses.abap` + `.clas.xml`）——缺测试类的残缺导入会让 abapGit 删掉测试 include 且不清 `WITH_UNIT_TESTS` 元数据，留下 "Missing include ...CCAU" 的坏包含结构（ATC P1），`force_regen` 也修不回来，唯一修复 = 按锁所属请求删除后全三元组重建。
 
+**CLAS 重导混合态陷阱（2026-12-15 评审收口实测）**：用导入器**重导已存在的 CLAS**（本次 4 个写策略瘦身版）时，SEO 方法大纲残留旧方法——主源码变成"新 execute + 旧 bind_table 声明/实现 + 游离 `protected section.`"的混合态，且**能编译激活、aUnit 照样全绿**（execute 已是新逻辑），只会在 abapGit diff 里现形（LOCAL 胖 REMOTE 瘦）。修复：网关 `PUT /api/objects/class/{n}/source` 全量源码重写主 include（LOCK→PUT→UNLOCK→activate 一气呵成，带锁所属请求号），大纲随源码重解析归净；不必删建。**纪律：导入后不能只看导入器 OK——必须 `GET source` 回读比对行数/关键词**（本次回读发现 75 行 ≠ 本地 54 行才现形）。
+
 **RFC 会话类缓存（2026-12-15 阶段8 冒烟实测）**：导入类的新版本后，网关连接池里的**在用 RFC 连接仍持有旧 ABAP 会话的类版本**——FM 冒烟会继续跑旧代码（本次 P 模式连跑三次旧逻辑 528，而 abap/run 直调新类全绿）。修复：`POST /api/s/{system}/admin/reload`（连接池换代 + 签名缓存清理），之后新会话加载新类。冒烟前凡动过类，一律先 reload。
 
 **ATC 变体纪律（2026-12-15）**：a4h 系统 ATC 定制默认变体是 `ZABAP_CLOUD_DEVELOPMENT`——本项目 D11 明确不兼容 ABAP Cloud，用它会得到 98 条全是"on-prem 能力"的噪音（GENERATE/AUTHORITY-CHECK/RFC 全被标）。**必须显式传 `variant: "DEFAULT"`**（on-prem 标准变体）：全量 16 条（0 P1），其中真缺陷 2 条已修（BAL_DB_SAVE 的 EXCEPTIONS 清单里 `NUMBER_RANGE_ERROR` 不在其接口、BAL_T_LGNM 排序表非键条件读），其余 14 条均为设计即如此（GENERATE 本体/技术串不翻译/ROLLBACK 职责/全表读匹配/SELECT SINGLE 唯一），ATC 复验通过。
+
+**方法/组件短描述通道（2026-12-15 实测）**：方法短文本不在 ABAP 源码里，abapGit 瘦身 XML（只有 `VSEOCLASS`/`VSEOINTERF` 头）不携带 → 系统里全部方法描述为空。打通的链路：
+- 底层：`VSEOMETHOD` 等 `VSEO*` 是**只读视图**（UPDATE 编译期即拒 "database view is not writeable"）；组件短文本物理表 = **`SEOCOMPOTX`**（TRANSP；键 CLSNAME+CMPNAME+LANGU，DESCRIPT CHAR60；TDDAT 无授权组 → 直改无 S_TABU_DIS 阻拦）。写入通道 = `ZFM_DYN_ABAP_RUN` 直改（UPDATE，缺行 INSERT 兜底）；
+- 回吐：桥 `op=serialize` 的 CLAS 与 INTF 序列化器都会把非空描述吐成 `<DESCRIPTIONS><SEOCOMPOTX><CMPNAME/LANGU/DESCRIPT>` 块（全空则整个元素省略）→ 回写本地 XML 入库；
+- **round-trip 警告：abapGit 导入不带 `<DESCRIPTIONS>` 的 XML 会清空系统里已有组件描述**（`update_descriptions_compo` 先删后插，空表 = 全删；实测导入一次 runner/meta_ddic 描述即被清零）——所以描述必须随 XML 入库，XML 是描述的唯一持久层；
+- 语言：对象级 DESCRIPT 全英文（LANGU=E），方法描述保持英文、≤60 字符；
+- 传输：导入器的 `transport` 参数必须传**父 workbench 请求（K）**，传 task（S）报 "Request/task has incorrect type"（实测 A4HK900215=S → 换父 A4HK900214 成功）；
+- osql 补充限制：不支持聚合（COUNT/GROUP BY 报 409），IN 列表过大（~20 项）同样 409——按对象分次查。
 
 ## 3. sap-for-agents 能力映射（阶段 → 操作）
 
@@ -134,5 +144,6 @@ a4h（ABAP Platform 816，dev client）
 | 6 | **MSAG 写入两个网关缺陷**（用户项目待修）：① 结构化 `PUT msag messages` 写出的 T100 行 `SPRSL=''`（ADT messageClass PUT 文档缺 `adtcore:language`）；② `import/object` 两引擎均不落 T100 文本。当前修复通道：`abap/run` 片段直修 T100（读坏行→补 SPRSL→MODIFY 重插），中文翻译待网关修复或片段方案扩展 | — |
 | 7 | **abaplint 工具边界**（v757 配置实测）：① `ALIASES` 语句报 parser_error——接口成员一律用 `zif_*=>/zif_*~` 全名引用，不用别名；② `check_syntax` 不建模友元——测试类直驱的私有方法/类型提为公开（如 RULE_DB 的 `match_rules`）；③ `check_syntax` 非全类型检查：`ABAP_ENCU`（本系统不存在的 DDIC 类型）与 NUMC(2) 字段收字母字面量两例漏网、真编译才炸 | 新代码过 abaplint 后，编译级复核走网关 `POST /api/objects/{type}/{name}/syntax`（回填 GET source 检查） |
 | 8 | **CONDENSE 只认空格**（与 §8 #2 CP 尾空格同族）：`\n`/`\t` 开头的输入经 CONDENSE 归一后首字符仍是控制符——JSON 解析按 RFC 8259 WS 显式跳过空白，禁止依赖 CONDENSE 做语义判断 | 空白归一用 `cl_abap_char_utilities=>newline/horizontal_tab/cr_lf` 显式比较 |
+| 9 | **`PERFORM ... IF FOUND` 不重置 sy-subrc**：FORM 内最后一条语句留下的 subrc（如空表 `LOOP AT` 的 4）会泄漏给调用方——runner 的 `IF sy-subrc <> 0` 池丢失判定被误触发，任何以 subrc≠0 语句结尾的用户源码都报假 710 | wrap 模板在 `ENDFORM.` 前追加 `sy-subrc = 0.`（成功路径强制归零，710 只可能来自真池丢失）；2026-12-15 已修 + 回归测试 `t_run_subrc_leak` |
 
 **冒烟记录（2026-12-14，D12）**：对象创建/激活（class/prog/package + 传输自动挂 A4HK900202）✓；abapgit 引擎导入 `ZCL_DYN_MESSAGE`（含 4 个测试方法）+ `ZDYN_MSG`（56 条 EN）✓；aUnit 4/4 绿（修复行为差异 #1/#2/#3/#5 后）✓；冒烟对象已清理，`ZDYN_STAGE` staging 包保留作为 §2 缺口的绕行通道。本地 lint：`npm install --no-save @abaplint/cli` 后 `node_modules/.bin/abaplint` = 0 issue / 30 文件。

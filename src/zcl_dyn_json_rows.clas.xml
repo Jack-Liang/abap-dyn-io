@@ -12,6 +12,33 @@
     <UNICODE>X</UNICODE>
     <WITH_UNIT_TESTS>X</WITH_UNIT_TESTS>
    </VSEOCLASS>
+   <DESCRIPTIONS>
+    <SEOCOMPOTX>
+     <CMPNAME>MEMBER_NAME</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Extract member key from sXML open element</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>PARSE_OBJECT</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Parse row object; dup/empty key checks (514/516/517)</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>READ_MEMBER</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Read one JSON member: type dispatch, scalars only (515)</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>ROW_ERROR</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Compose row-level error text via ZCL_DYN_MESSAGE</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>RUN</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>sXML streaming parse: array/object dispatch into rows</DESCRIPT>
+    </SEOCOMPOTX>
+   </DESCRIPTIONS>
   </asx:values>
  </asx:abap>
 </abapGit>
