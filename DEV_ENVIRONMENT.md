@@ -89,6 +89,7 @@ a4h（ABAP Platform 816，dev client）
 **① SLG0 —— 已完成并验证**：`ZDYN`/`TOOL` 建立后端到端实测：FM 调用 → 信封 `LOG_ID`（BALOGNR）回传 ✓ → BALHDR 头落库（obj=ZDYN/TOOL，extnumber=调用摘要，user=DEVELOPER）✓ → 消息数据按 LOG_HANDLE 压缩落 **BALDAT 簇表** ✓（注意：本版本消息**不在经典 BALM 表**——BALM 全空，按 LOGNUMBER 查消息查不到；SLG1 展示不受影响）。错误路径的调用同样留痕。
 
 **② SAAB —— 检查点组与激活变式**（LOG-POINT ID 即检查点组名；三个入口在代码里用 SUBKEY 区分，无需建三个组）：
+
 1. 事务码 `SAAB` → 输入 `ZDYN_CONTROL` → 点"创建"→ 短文本 `abap-dyn-io LOG-POINT control` → 保存时挂传输请求（可传输对象，建议 A4HK900216）。
 2. 组维护屏三项行为（ASSERT / LOG-POINT / BREAK-POINT）保持默认（LOG-POINT 默认不记录 = 默认 OFF，符合安全红线 §5.6）。
 3. 建**激活变式**：菜单"创建激活变式" → 变式名 `ZDYN_DEFAULT` → LOG-POINT 行为选 **日志（Log）** → 有效期/用户默认（全部用户）→ 保存。**平时不激活变式 = OFF；要留痕时回 SAAB 激活**。
