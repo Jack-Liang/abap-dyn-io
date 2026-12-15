@@ -144,6 +144,8 @@ CLASS ltcl_write_flow DEFINITION FINAL
     METHODS t_key_empty FOR TESTING.
     METHODS t_dryrun_ok FOR TESTING.
     METHODS t_audit_called FOR TESTING.
+    METHODS t_empty_array FOR TESTING.
+    METHODS t_byte_limit FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_write_flow IMPLEMENTATION.
@@ -322,6 +324,28 @@ CLASS ltcl_write_flow IMPLEMENTATION.
     cl_abap_unit_assert=>assert_true( ls_res-success ).
     cl_abap_unit_assert=>assert_equals( exp = zif_dyn_msg_no=>c_no_ok_dryrun act = ls_res-msg_no ).
     cl_abap_unit_assert=>assert_equals( exp = 1 act = ls_res-count ).
+  ENDMETHOD.
+
+  METHOD t_empty_array.
+    " 盲区补测：[] 语法合法但无有效行 -> 530（解析层不报，编排器报）
+    mo_rows->mt_rows = VALUE #( ).
+    DATA ls_res TYPE zdyn_s_result.
+    DATA lt_err TYPE zdyn_t_row_error.
+    mo_cut->write( EXPORTING iv_table = 'ZT' iv_data = `[]` iv_dryrun = abap_true
+                   IMPORTING es_result = ls_res et_errors = lt_err ).
+    cl_abap_unit_assert=>assert_false( ls_res-success ).
+    cl_abap_unit_assert=>assert_equals( exp = zif_dyn_msg_no=>c_no_no_data_row act = ls_res-msg_no ).
+  ENDMETHOD.
+
+  METHOD t_byte_limit.
+    " 盲区补测：IV_DATA 超 10MB 字节上限 -> 535（UTF-8 字节数，常量可读）
+    DATA(lv_big) = repeat( val = 'x' occ = zcl_dyn_table_write=>c_max_bytes + 1 ).
+    DATA ls_res TYPE zdyn_s_result.
+    DATA lt_err TYPE zdyn_t_row_error.
+    mo_cut->write( EXPORTING iv_table = 'ZT' iv_data = lv_big
+                   IMPORTING es_result = ls_res et_errors = lt_err ).
+    cl_abap_unit_assert=>assert_false( ls_res-success ).
+    cl_abap_unit_assert=>assert_equals( exp = zif_dyn_msg_no=>c_no_byte_limit act = ls_res-msg_no ).
   ENDMETHOD.
 
   METHOD t_audit_called.

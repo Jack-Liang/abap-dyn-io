@@ -188,6 +188,12 @@ CLASS zcl_dyn_table_query IMPLEMENTATION.
             iv_v1 = lv_table CHANGING cs_result = es_result ).
       RETURN.
     ENDIF.
+    " D11：query 允许 TRANSP + VIEW（writer 仅 TRANSP）
+    IF ls_meta-tabclass <> 'TRANSP' AND ls_meta-tabclass <> 'VIEW'.
+      fail( EXPORTING iv_no = zif_dyn_msg_no=>c_no_q_not_transp
+            iv_v1 = lv_table iv_v2 = ls_meta-tabclass CHANGING cs_result = es_result ).
+      RETURN.
+    ENDIF.
     lv_authgrp = ls_meta-authgrp.
     IF mo_auth->check_tabu_read( lv_authgrp ) = abap_false.
       fail( EXPORTING iv_no = zif_dyn_msg_no=>c_no_q_tabu_read_missing

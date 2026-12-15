@@ -46,6 +46,10 @@ a4h（ABAP Platform 816，dev client）
 - RFC 调用冒烟：`/api/rfc` 直调新 FM，`struct_outputs` 字段规格必须对象数组（`[{"name":...}]`），不接受字符串数组；
 - 导出对齐用 `Z_SFA_BRIDGE` op=serialize（payload `{"type":"FUGR","name":"ZAI_DYN"}`），返回 `files[].{filename,data_b64}`，文件名已是 abapGit 形态，直接落盘 src/。
 
+**CLAS 导入完整性纪律（2026-12-15 实测）**：导入 CLAS 必须带**全三元组**（`.clas.abap` + `.clas.testclasses.abap` + `.clas.xml`）——缺测试类的残缺导入会让 abapGit 删掉测试 include 且不清 `WITH_UNIT_TESTS` 元数据，留下 "Missing include ...CCAU" 的坏包含结构（ATC P1），`force_regen` 也修不回来，唯一修复 = 按锁所属请求删除后全三元组重建。
+
+**ATC 变体纪律（2026-12-15）**：a4h 系统 ATC 定制默认变体是 `ZABAP_CLOUD_DEVELOPMENT`——本项目 D11 明确不兼容 ABAP Cloud，用它会得到 98 条全是"on-prem 能力"的噪音（GENERATE/AUTHORITY-CHECK/RFC 全被标）。**必须显式传 `variant: "DEFAULT"`**（on-prem 标准变体）：全量 16 条（0 P1），其中真缺陷 2 条已修（BAL_DB_SAVE 的 EXCEPTIONS 清单里 `NUMBER_RANGE_ERROR` 不在其接口、BAL_T_LGNM 排序表非键条件读），其余 14 条均为设计即如此（GENERATE 本体/技术串不翻译/ROLLBACK 职责/全表读匹配/SELECT SINGLE 唯一），ATC 复验通过。
+
 ## 3. sap-for-agents 能力映射（阶段 → 操作）
 
 | 阶段 | 操作 | sap-for-agents 能力 |

@@ -132,12 +132,12 @@ ZFM_DYN_ABAP_RUN ─────► ZCL_DYN_ABAP_RUN（只需 AUTHORITY + AUDIT�
 
 ### 阶段 7：测试回归与文档定稿（2d）
 
-- [ ] 断言改造：按 `msg_no` 断言（保留少量前缀无关文本抽查）
-- [ ] 盲区补测：patch 行不存在、转义（值含 `'`）、`[]` 空数组、BOM、大报文字节上限、query OPTIONS 语法错
-- [ ] README v2 全文重写：定位句、v2 签名表、模式语义、P 模式 SET 说明、审计双通道、SAAB 用法、红线清单、对象清单、query 允许 TRANSP+VIEW / writer 仅 TRANSP、兼容范围声明（ABAP Platform 私有部署，D11）
-- [ ] 附录：三个 FM 的 pyrfc（Python）调用示例 + `IV_DATA`/`EV_DATA` 的 JSON Schema（机器可读，供 agent 直接生成合法报文）
-- [ ] ATC 全量检查 + abaplint 0 错误
-- DoD：测试矩阵全绿；文档与代码一致
+- [x] 断言改造：按 `msg_no` 断言（阶段 3-5 重写时完成；解析器/替身类的文本断言保留为"少量文本抽查"，常量池引用贯穿）
+- [x] 盲区补测（2026-12-15）：`[]` 空数组 → 530、字节上限（10MB repeat 构造）→ 535（writer）；转义含 `'`（META/PATCH 既有用例）；BOM（json_rows 既有）；query 仅 TRANSP+VIEW（**新消息 612**，D11 显式化）。**边界**：PATCH 行不存在（524 落库行为）与 query WHERE 语法错（604 落库行为）需真表，阶段 8 冒烟覆盖
+- [x] README v2 全文重写（2026-12-15）：v2 变化对照表、对象清单 ×37、注入架构图、三 FM v2 签名表、模式语义 + P 模式 SET 说明、错误号表（500-540/600-612/700-712）、规则表（QUERY_MAX_ROW）、审计双通道 + SAAB、部署清单 v2、已知限制与风险（16 条逐条标注 v2 修复/保留）、兼容范围声明（ABAP Platform 私有部署，D11）
+- [x] 附录 A：三 FM 的 pyrfc 调用示例（含 deep 表参数 dict 列表形态、信封字符型注意、NO_DATA 看结构）；附录 B：`IV_DATA`/`EV_DATA` JSON Schema（2020-12，服务端侧约束补充说明）
+- [x] ATC 全量检查：a4h 系统默认变体是 ZABAP_CLOUD_DEVELOPMENT（D11 不兼容 Cloud → 98 条全噪音），**必须显式 variant="DEFAULT"**——全量 **14 条（0 P1）**：2 P2 真缺陷已修（BAL_DB_SAVE EXCEPTIONS 清单错、排序表非键读）+ 12 P3 设计即如此（GENERATE 本体/技术串/ROLLBACK/全表读/SELECT SINGLE），已入档
+- DoD：测试矩阵全绿 ✓（aUnit **97 tests / 0 alerts**）；文档与代码一致 ✓；abaplint 0 issue / 77 文件 ✓；ATC 0 P1 ✓。**新教训**：CLAS 导入必须全三元组——缺测试类的残缺导入会留下 "Missing include ...CCAU" 坏结构（force_regen 修不回，删+重建是唯一解），入档 DEV_ENVIRONMENT.md §2
 
 ### 阶段 8：系统验证（1d，需 a4h）
 

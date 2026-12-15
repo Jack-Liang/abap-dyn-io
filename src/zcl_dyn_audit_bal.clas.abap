@@ -73,22 +73,24 @@ CLASS zcl_dyn_audit_bal IMPLEMENTATION.
         APPEND lv_handle TO lt_handles.
         CALL FUNCTION 'BAL_DB_SAVE'
           EXPORTING
-            i_save_all    = abap_false
-            i_t_log_handle = lt_handles
+            i_save_all       = abap_false
+            i_t_log_handle   = lt_handles
           IMPORTING
             e_new_lognumbers = lt_new
           EXCEPTIONS
-            log_not_found      = 1
-            save_not_allowed   = 2
-            number_range_error = 3
-            OTHERS             = 4.
+            log_not_found    = 1
+            save_not_allowed = 2
+            OTHERS           = 3.
         IF sy-subrc <> 0.
           RETURN.
         ENDIF.
 
-        LOOP AT lt_new ASSIGNING FIELD-SYMBOL(<ls_new>) WHERE log_handle = lv_handle.
-          rv_log_id = <ls_new>-lognumber.
-        ENDLOOP.
+        " i_save_all=false + 单句柄 -> 返回表恰有一行（其排序键非 log_handle，
+        " 按 handle 条件读会退化成顺序读，ATC P2）
+        READ TABLE lt_new INTO DATA(ls_new) INDEX 1.
+        IF sy-subrc = 0.
+          rv_log_id = ls_new-lognumber.
+        ENDIF.
       CATCH cx_root.
         CLEAR rv_log_id.
     ENDTRY.

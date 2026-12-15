@@ -3,6 +3,7 @@ CLASS lcl_qmeta_stub DEFINITION FINAL CREATE PUBLIC.
   PUBLIC SECTION.
     INTERFACES zif_dyn_table_meta.
     DATA mv_exists TYPE abap_bool.
+    DATA mv_tabclass TYPE dd02l-tabclass.
     DATA mv_authgrp TYPE dd02l-authclass.
     DATA mt_keys TYPE zif_dyn_table_meta=>tt_key_fields.
     DATA mo_struct TYPE REF TO cl_abap_structdescr.
@@ -11,6 +12,7 @@ ENDCLASS.
 CLASS lcl_qmeta_stub IMPLEMENTATION.
   METHOD zif_dyn_table_meta~get_table_meta.
     rs_meta-exists = mv_exists.
+    rs_meta-tabclass = mv_tabclass.
     rs_meta-authgrp = mv_authgrp.
   ENDMETHOD.
   METHOD zif_dyn_table_meta~get_key_fields.
@@ -104,6 +106,7 @@ CLASS ltcl_query_flow DEFINITION FINAL
     METHODS t_no_data FOR TESTING.
     METHODS t_order_by_stable FOR TESTING.
     METHODS t_limit_cap FOR TESTING.
+    METHODS t_not_transp FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_query_flow IMPLEMENTATION.
@@ -117,6 +120,7 @@ CLASS ltcl_query_flow IMPLEMENTATION.
     mo_rules->mv_no = '000'.
     mo_auth->mv_ok = abap_true.
     mo_meta->mv_exists = abap_true.
+    mo_meta->mv_tabclass = 'TRANSP'.
     mo_meta->mv_authgrp = '00'.
     APPEND VALUE #( fieldname = 'F_CHAR' datatype = 'CHAR' ) TO mo_meta->mt_keys.
     APPEND VALUE #( fieldname = 'F_INT' datatype = 'INT4' ) TO mo_meta->mt_keys.
@@ -206,6 +210,15 @@ CLASS ltcl_query_flow IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( exp = '[]' act = lv_data ).
     cl_abap_unit_assert=>assert_equals( exp = 0 act = ls_res-count ).
     cl_abap_unit_assert=>assert_equals( exp = zif_dyn_msg_no=>c_no_q_ok act = ls_res-msg_no ).
+  ENDMETHOD.
+
+  METHOD t_not_transp.
+    " D11：仅 TRANSP+VIEW 可查，POOL/CLUSTER 等拒绝（612）
+    mo_meta->mv_tabclass = 'CLUSTER'.
+    DATA ls_res TYPE zdyn_s_result.
+    mo_cut->query( EXPORTING iv_table = 'ZCLUSTER' IMPORTING es_result = ls_res ).
+    cl_abap_unit_assert=>assert_false( ls_res-success ).
+    cl_abap_unit_assert=>assert_equals( exp = zif_dyn_msg_no=>c_no_q_not_transp act = ls_res-msg_no ).
   ENDMETHOD.
 
   METHOD t_order_by_stable.

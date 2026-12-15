@@ -66,6 +66,7 @@ INTERFACE zif_dyn_msg_no
   CONSTANTS c_no_q_tabu_read_missing  TYPE symsgno VALUE '609'.
   CONSTANTS c_no_q_rules_self_query   TYPE symsgno VALUE '610'.
   CONSTANTS c_no_q_ok                 TYPE symsgno VALUE '611'.
+  CONSTANTS c_no_q_not_transp         TYPE symsgno VALUE '612'.
 
 * runner：内存执行 700-711
   CONSTANTS c_no_r_source_empty       TYPE symsgno VALUE '700'.
