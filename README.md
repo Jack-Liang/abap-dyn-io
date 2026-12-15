@@ -356,12 +356,12 @@ ENDFORM.                                    " 自动加
 AUTHORITY-CHECK OBJECT 'S_DEVELOP'
   ID 'DEVCLASS' FIELD '$TMP'
   ID 'OBJTYPE'  FIELD 'PROG'
-  ID 'OBJNAME'  FIELD 'ZFM_ABAP_RUN_MEM'
+  ID 'OBJNAME'  FIELD 'ZAI_DYN'
   ID 'P_GROUP'  FIELD ' '
   ID 'ACTVT'    FIELD '01'.
 ```
 
-`OBJNAME` 硬编码为历史 FM 名，**不要改**——改了所有已按该对象授出的权限会一次性失效。
+`OBJNAME` 硬编码（v2 起 = `ZAI_DYN`，原值 `ZFM_ABAP_RUN_MEM` 已随 FM 改名作废），**不要随手改**——改了所有已按该对象授出的权限会一次性失效。
 
 ### 异常与限制
 
@@ -401,15 +401,18 @@ writer 和 query 共用一张表，键是 `MANDT + TABNAME`（**按 client 隔�
 
 ---
 
-## 部署清单
+## 部署清单（v2）
 
 1. **导入**：abapGit 拉取本仓库即可，`.abapgit.xml` 已配好 `/src/` + `PREFIX`；根目录 `README.md` 会被映射为 README 对象。
-2. **维护规则表** `ZDYN_TAB_RULES`：仓库里**没有表维护视图**（无 `TOBJ` / `DD25`），需要在目标系统用 SE11 生成表维护对话框，或用 SE16N 维护。按 client 播种，query 在没有任何 `QUERY_ALLOW` 行时会拒绝一切查询。
+2. **规则表** `ZDYN_TAB_RULES`：TOBJ 维护对象随包传输，SE54 生成 SM30 维护对话框（一次性手工步骤），或用 SE16N 维护。按 client 播种；query 在没有任何 `QUERY_ALLOW` 行时拒绝一切查询（清空=关闸）。
 3. **授权**：
-   - `S_RFC`：`RFC_TYPE=FUGR`，`RFC_NAME=ZAI_DYN`。注意 USOBX 里挂的是 FM 名，实际校验用的是函数组名，建议用 STAUTHTRACE 实测一次。
-   - `S_DEVELOP`：见上文，runner 用。
-   - `S_TABU_DIS`：`ACTVT=02` + 目标表的 `DICBERCLS`，每张要写的表都要有（query 不需要）。
-4. **client 选择**：`ZFM_ABAP_RUN_MEM` 建议只在开发 / 测试 client 启用。
+   - `S_RFC`：`RFC_TYPE=FUGR`，`RFC_NAME=ZAI_DYN`（函数组不变）。USOBX 里挂的是 FM 名，实际校验用的是函数组名，建议用 STAUTHTRACE 实测一次。
+   - `S_DEVELOP`（runner `ZFM_DYN_ABAP_RUN` 用）：`OBJNAME=ZAI_DYN`（v2 新值，原 `ZFM_ABAP_RUN_MEM` 已改名），`ACTVT=01`，其余字段见 runner 章节。
+   - `S_TABU_DIS` **读写分开**：writer 需要 `ACTVT=02`（更改），query 需要 `ACTVT=03`（读取）——都按目标表的 `DICBERCLS`。
+4. **BAL 审计**：SLG0 建日志对象 `ZDYN` + 子对象 `TOOL`（手工步骤，abapGit 不可传输）；SLG2 定期清理 job。未建时审计优雅降级（log_id 为空，不阻断业务）。
+5. **LOG-POINT**：SAAB 建检查点组 `ZDYN_CONTROL` + 激活变式（默认 OFF）；LOG-POINT 语句在 ACID 建好后启用（编译期依赖检查点组存在）。
+6. **专用 RFC 服务用户**：最小授权集 `S_RFC` + `S_TABU_DIS`（02/03 按需）；runner 仅 dev client 附加 `S_DEVELOP`。
+7. **client 选择**：`ZFM_DYN_ABAP_RUN` 建议只在开发 / 测试 client 启用。
 
 ## 已知限制与风险
 
@@ -437,7 +440,7 @@ writer 和 query 共用一张表，键是 `MANDT + TABNAME`（**按 client 隔�
 
 - **改行为改类**（`ZCL_*`），不要往 FM 壳里加逻辑。
 - **FM 签名冻结**：加参数必须删除重建函数模块。
-- **不要改 runner 的 `OBJNAME`**，否则已授出的权限全部失效。
+- **不要随手改 runner 的 `OBJNAME`（现值 `ZAI_DYN`）**，否则已授出的权限全部失效。
 - 权限检查、动态 SQL 的异常兜底、行数上限是刻意设计，不要为了"方便"删掉。
 - **错误文本走消息类 `ZDYN_MSG`**，代码里不手拼英文句子：writer / runner 用 `ZCL_DYN_MESSAGE=>error( )` / `=>success( )`（带 `E:` / `OK:` 前缀），query 直接 `MESSAGE eNNN(zdyn_msg) INTO`。号段：writer 500-534、query 600-608、runner 700-711，新加消息在对应段内顺延。
 - 消息号在代码里是 `iv_no = NNN` 字面量，没有符号常量。改号、加号要对 `src/zdyn_msg.msag.xml`（英文在 `T100`，中文在 `T100_TEXTS`）和代码两边一起改，改完跑 `ZCL_DYN_MESSAGE` 的单测——它会把 T100 里每个号都取一遍。

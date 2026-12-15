@@ -39,7 +39,12 @@ a4h（ABAP Platform 816，dev client）
 
 **已知缺口（待网关侧解决，当前已完全绕开）**：网关 `import/object`、`import/package`、`export/package` 的 devclass 校验只允许 `[A-Z0-9_$/]`，拒绝连字符包名（系统本身支持）。现走 `Z_DYN_IMPORT_ABAPGIT`（RFC 层无此校验）；导出快照用桥 `op=serialize`（同样无校验）。若用户愿意改网关 `validate_devclass` 正则（`src/export.rs`），两条通道可并存。
 
-**阶段 6 专项（FM 签名 v2，最高风险项）**：首选路径 = sap-for-agents 在系统内改名/删建 FM（`ZFM_DYN_TABLE_QUERY` / `ZFM_DYN_ABAP_RUN` + 全部签名变更）→ 立即在系统内做 RFC 调用冒烟 → abapGit 导出对齐本地 fugr XML → git 提交。**先系统后 git**，避免手编 XML 后才发现签名行为不符。
+**阶段 6 专项（FM 签名 v2，2026-12-15 实测完成）**：删建路径 = gateway `DELETE /api/objects/func/{n}`（锁进所属请求）→ `POST /api/objects/func/{n}/create`（body：`group`+`devclass`+`transport`+`rfc_enabled`+`description` 必填+`source`）→ RFC 冒烟 → 桥 `Z_SFA_BRIDGE` op=serialize（payload `{type,name}` 对象级）回吐规范 XML 对齐本地。**实测坑位**：
+- FM 签名 `TYPE c LENGTH n` 过不了保存扫描器（"Parameter LENGTH declares no type"——扫描器把 LENGTH 当参数名）→ 用 DDIC 元素（char3）；
+- RFC 模块**全部参数必须 VALUE()**（含 EXPORTING 结构/表与 IMPORTING 表参数），否则激活 "only parameters with pass by value are allowed"；
+- 删除对象会把锁放进其所属请求（如 A4HK900186）→ 后续同对象写入必须传该请求号；`tabl` 删除要 `?transport=`（锁所属请求）；
+- RFC 调用冒烟：`/api/rfc` 直调新 FM，`struct_outputs` 字段规格必须对象数组（`[{"name":...}]`），不接受字符串数组；
+- 导出对齐用 `Z_SFA_BRIDGE` op=serialize（payload `{"type":"FUGR","name":"ZAI_DYN"}`），返回 `files[].{filename,data_b64}`，文件名已是 abapGit 形态，直接落盘 src/。
 
 ## 3. sap-for-agents 能力映射（阶段 → 操作）
 

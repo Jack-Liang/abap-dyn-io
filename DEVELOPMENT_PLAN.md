@@ -123,12 +123,12 @@ ZFM_DYN_ABAP_RUN ─────► ZCL_DYN_ABAP_RUN（只需 AUTHORITY + AUDIT�
 
 ### 阶段 6：RFC 层接线（1d）
 
-- [ ] FM 改名：`ZFM_DYN_TAB_QUERY`→`ZFM_DYN_TABLE_QUERY`、`ZFM_ABAP_RUN_MEM`→`ZFM_DYN_ABAP_RUN`（首选路径：sap-for-agents 系统内删建 → RFC 冒烟 → abapGit 导出对齐本地 XML，见 DEV_ENVIRONMENT.md §2）
-- [ ] 编辑 `zai_dyn.fugr.xml` 三个 FM 签名（v2：去 ET_RETURN/TABLES、新参数、信封）；FM 体 = 组装 + 一行调编排器 + 信封搬运
-- [ ] 删除 `ZDYN_RFC_DB_FLD`（自阶段 1 挪入：引用在 query FM 冻结签名内，与 FM 删建同批）
-- [ ] SUSH：`zfm_dyn_table_write` 保留，另两个按新 FM 名重建；README 部署清单更新（S_RFC / S_DEVELOP OBJNAME 新值 / S_TABU_DIS 读写分开）
-- [ ] 部署清单补：SLG0 建 `ZDYN` 日志对象；SAAB 建 `ZDYN_CONTROL` 激活变式（默认 OFF）；SLG2 定期清理 BAL 日志 job；建议专用 RFC 服务用户（最小授权集：S_RFC + S_TABU_DIS，runner 仅 dev client 加 S_DEVELOP）
-- DoD：abapGit 反序列化校验通过；abaplint 全量通过
+- [x] FM 改名（2026-12-15，先系统后 git）：gateway 删 v1 ×3 → func create 建 v2 ×3（`ZFM_DYN_TABLE_WRITE` 签名 v2 / `ZFM_DYN_TABLE_QUERY` / `ZFM_DYN_ABAP_RUN`，全部 RFC 使能，A4HK900216 + 锁所属 A4HK900186）；**RFC 冒烟 4/4 过**——writer/query 空表名 → 500/600、runner 空源码 → 700、runner 真实执行 → 711 + `ev_out` + 临时池 `%_T0004K`（全链路编排器接线打通）
+- [x] `zai_dyn.fugr.xml` 签名 v2（去 ET_RETURN/TABLES、新参数、信封 ZDYN_S_RESULT + et_errors/et_fields/ev_out/ev_prog）——以**桥序列化回吐的 a4h 规范 XML** 对齐本地（先系统后 git）；FM 体 = 薄壳（组装 + 一行调编排器 + 信封搬运）
+- [x] 删除 `ZDYN_RFC_DB_FLD`：本地文件删除 + a4h 对象删除（挂 A4HK900204，其锁所属请求）
+- [x] SUSH：`zfm_dyn_table_write` 保留，另两条改名 + 内容更新为 `ZFM_DYN_TABLE_QUERY`/`ZFM_DYN_ABAP_RUN`；a4h 遗留两条旧 SUSH 未清（USOBX 校验用函数组名，不影响 S_RFC，阶段 8 STAUTHTRACE 时顺手核）
+- [x] README 部署清单 v2 更新（S_RFC 不变 / S_DEVELOP OBJNAME=ZAI_DYN 新值 / S_TABU_DIS 02/03 读写分开 / SLG0+SLG2 / SAAB / 专用 RFC 用户）；runner 权限块 OBJNAME 同步
+- DoD：abapGit 反序列化校验通过 ✓（本地文件即 a4h 桥序列化回吐，往返一致）；abaplint 全量通过 ✓（0 issue / 86 文件）。**通道教训入档 DEV_ENVIRONMENT.md §2**：func create 必须带 description；FM 签名 `TYPE c LENGTH n` 过不了保存扫描器（"Parameter LENGTH declares no type"）→ 用 DDIC 元素 char3；RFC 全参数必须 VALUE()（含 IMPORTING 表参数）；删对象会把锁放进所属请求 → 后续写入要带该请求号；桥 serialize 按 `{type,name}` 对象级、tabl 删除要 `?transport=`
 
 ### 阶段 7：测试回归与文档定稿（2d）
 

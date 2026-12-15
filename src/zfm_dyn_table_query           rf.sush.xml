@@ -3,14 +3,14 @@
  <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
   <asx:values>
    <HEAD>
-    <NAME>ZFM_ABAP_RUN_MEM</NAME>
+    <NAME>ZFM_DYN_TABLE_QUERY</NAME>
     <TYPE>RF</TYPE>
-    <DISPLAY_NAME>ZFM_ABAP_RUN_MEM</DISPLAY_NAME>
-    <STEXT>run ABAP in memory via GENERATE SUBROUTINE POOL</STEXT>
+    <DISPLAY_NAME>ZFM_DYN_TABLE_QUERY</DISPLAY_NAME>
+    <STEXT>Dynamic table query (whitelist/blacklist guard)</STEXT>
    </HEAD>
    <USOBX>
     <USOBX>
-     <NAME>ZFM_ABAP_RUN_MEM</NAME>
+     <NAME>ZFM_DYN_TABLE_QUERY</NAME>
      <TYPE>RF</TYPE>
      <OBJECT>S_RFC</OBJECT>
      <OKFLAG>X</OKFLAG>

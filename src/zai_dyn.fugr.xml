@@ -9,7 +9,7 @@
    </INCLUDES>
    <FUNCTIONS>
     <item>
-     <FUNCNAME>ZFM_ABAP_RUN_MEM</FUNCNAME>
+     <FUNCNAME>ZFM_DYN_ABAP_RUN</FUNCNAME>
      <REMOTE_CALL>R</REMOTE_CALL>
      <SHORT_TEXT>run ABAP in memory via GENERATE SUBROUTINE POOL</SHORT_TEXT>
      <IMPORT>
@@ -18,10 +18,10 @@
        <TYP>STRING</TYP>
       </RSIMP>
       <RSIMP>
-       <PARAMETER>IV_TEST</PARAMETER>
-       <DEFAULT>&apos; &apos;</DEFAULT>
+       <PARAMETER>IV_RUNMODE</PARAMETER>
+       <DEFAULT>&apos;RUN&apos;</DEFAULT>
        <OPTIONAL>X</OPTIONAL>
-       <TYP>CHAR1</TYP>
+       <TYP>CHAR3</TYP>
       </RSIMP>
       <RSIMP>
        <PARAMETER>IV_MAXLINE</PARAMETER>
@@ -32,16 +32,12 @@
      </IMPORT>
      <EXPORT>
       <RSEXP>
+       <PARAMETER>ES_RESULT</PARAMETER>
+       <TYP>ZDYN_S_RESULT</TYP>
+      </RSEXP>
+      <RSEXP>
        <PARAMETER>EV_PROG</PARAMETER>
        <TYP>PROGNAME</TYP>
-      </RSEXP>
-      <RSEXP>
-       <PARAMETER>EV_MSG</PARAMETER>
-       <TYP>STRING</TYP>
-      </RSEXP>
-      <RSEXP>
-       <PARAMETER>EV_LINES</PARAMETER>
-       <TYP>I</TYP>
       </RSEXP>
       <RSEXP>
        <PARAMETER>EV_OUT</PARAMETER>
@@ -54,7 +50,7 @@
        <KIND>P</KIND>
       </RSFDO>
       <RSFDO>
-       <PARAMETER>IV_TEST</PARAMETER>
+       <PARAMETER>IV_RUNMODE</PARAMETER>
        <KIND>P</KIND>
       </RSFDO>
       <RSFDO>
@@ -62,19 +58,106 @@
        <KIND>P</KIND>
       </RSFDO>
       <RSFDO>
+       <PARAMETER>ES_RESULT</PARAMETER>
+       <KIND>P</KIND>
+      </RSFDO>
+      <RSFDO>
        <PARAMETER>EV_PROG</PARAMETER>
        <KIND>P</KIND>
       </RSFDO>
       <RSFDO>
-       <PARAMETER>EV_MSG</PARAMETER>
-       <KIND>P</KIND>
-      </RSFDO>
-      <RSFDO>
-       <PARAMETER>EV_LINES</PARAMETER>
-       <KIND>P</KIND>
-      </RSFDO>
-      <RSFDO>
        <PARAMETER>EV_OUT</PARAMETER>
+       <KIND>P</KIND>
+      </RSFDO>
+     </DOCUMENTATION>
+    </item>
+    <item>
+     <FUNCNAME>ZFM_DYN_TABLE_QUERY</FUNCNAME>
+     <REMOTE_CALL>R</REMOTE_CALL>
+     <SHORT_TEXT>AI agent dynamic table query (whitelist + auth + JSON)</SHORT_TEXT>
+     <IMPORT>
+      <RSIMP>
+       <PARAMETER>IV_TABLE</PARAMETER>
+       <TYP>TABNAME</TYP>
+      </RSIMP>
+      <RSIMP>
+       <PARAMETER>IV_NO_DATA</PARAMETER>
+       <DEFAULT>ABAP_FALSE</DEFAULT>
+       <OPTIONAL>X</OPTIONAL>
+       <TYP>ABAP_BOOLEAN</TYP>
+      </RSIMP>
+      <RSIMP>
+       <PARAMETER>IV_ROWSKIPS</PARAMETER>
+       <DEFAULT>0</DEFAULT>
+       <OPTIONAL>X</OPTIONAL>
+       <TYP>I</TYP>
+      </RSIMP>
+      <RSIMP>
+       <PARAMETER>IV_ROWCOUNT</PARAMETER>
+       <DEFAULT>0</DEFAULT>
+       <OPTIONAL>X</OPTIONAL>
+       <TYP>I</TYP>
+      </RSIMP>
+      <RSIMP>
+       <PARAMETER>IV_WHERE</PARAMETER>
+       <OPTIONAL>X</OPTIONAL>
+       <TYP>STRING</TYP>
+      </RSIMP>
+      <RSIMP>
+       <PARAMETER>IT_FIELDNAMES</PARAMETER>
+       <OPTIONAL>X</OPTIONAL>
+       <TYP>ZDYN_T_FIELDNAME</TYP>
+      </RSIMP>
+     </IMPORT>
+     <EXPORT>
+      <RSEXP>
+       <PARAMETER>ES_RESULT</PARAMETER>
+       <TYP>ZDYN_S_RESULT</TYP>
+      </RSEXP>
+      <RSEXP>
+       <PARAMETER>EV_DATA</PARAMETER>
+       <TYP>STRING</TYP>
+      </RSEXP>
+      <RSEXP>
+       <PARAMETER>ET_FIELDS</PARAMETER>
+       <TYP>ZDYN_T_FIELD_META</TYP>
+      </RSEXP>
+     </EXPORT>
+     <DOCUMENTATION>
+      <RSFDO>
+       <PARAMETER>IV_TABLE</PARAMETER>
+       <KIND>P</KIND>
+      </RSFDO>
+      <RSFDO>
+       <PARAMETER>IV_NO_DATA</PARAMETER>
+       <KIND>P</KIND>
+      </RSFDO>
+      <RSFDO>
+       <PARAMETER>IV_ROWSKIPS</PARAMETER>
+       <KIND>P</KIND>
+      </RSFDO>
+      <RSFDO>
+       <PARAMETER>IV_ROWCOUNT</PARAMETER>
+       <KIND>P</KIND>
+      </RSFDO>
+      <RSFDO>
+       <PARAMETER>IV_WHERE</PARAMETER>
+       <KIND>P</KIND>
+      </RSFDO>
+      <RSFDO>
+       <PARAMETER>IT_FIELDNAMES</PARAMETER>
+       <KIND>P</KIND>
+      </RSFDO>
+      <RSFDO>
+       <PARAMETER>ES_RESULT</PARAMETER>
+       <KIND>P</KIND>
+      </RSFDO>
+      <RSFDO>
+       <PARAMETER>EV_DATA</PARAMETER>
+       <KIND>P</KIND>
+      </RSFDO>
+      <RSFDO>
+       <PARAMETER>ET_FIELDS</PARAMETER>
        <KIND>P</KIND>
       </RSFDO>
      </DOCUMENTATION>
@@ -100,33 +183,27 @@
       </RSIMP>
       <RSIMP>
        <PARAMETER>IV_COMMIT</PARAMETER>
-       <DEFAULT>&apos;X&apos;</DEFAULT>
+       <DEFAULT>ABAP_TRUE</DEFAULT>
        <OPTIONAL>X</OPTIONAL>
-       <TYP>CHAR1</TYP>
+       <TYP>ABAP_BOOLEAN</TYP>
       </RSIMP>
       <RSIMP>
-       <PARAMETER>IV_TEST</PARAMETER>
-       <DEFAULT>&apos; &apos;</DEFAULT>
+       <PARAMETER>IV_DRYRUN</PARAMETER>
+       <DEFAULT>ABAP_FALSE</DEFAULT>
        <OPTIONAL>X</OPTIONAL>
-       <TYP>CHAR1</TYP>
+       <TYP>ABAP_BOOLEAN</TYP>
       </RSIMP>
      </IMPORT>
      <EXPORT>
       <RSEXP>
-       <PARAMETER>EV_COUNT</PARAMETER>
-       <TYP>I</TYP>
+       <PARAMETER>ES_RESULT</PARAMETER>
+       <TYP>ZDYN_S_RESULT</TYP>
       </RSEXP>
       <RSEXP>
-       <PARAMETER>EV_MSG</PARAMETER>
-       <TYP>STRING</TYP>
+       <PARAMETER>ET_ERRORS</PARAMETER>
+       <TYP>ZDYN_T_ROW_ERROR</TYP>
       </RSEXP>
      </EXPORT>
-     <TABLES>
-      <RSTBL>
-       <PARAMETER>ET_RETURN</PARAMETER>
-       <TYP>BAPIRET2_T</TYP>
-      </RSTBL>
-     </TABLES>
      <DOCUMENTATION>
       <RSFDO>
        <PARAMETER>IV_TABLE</PARAMETER>
@@ -145,94 +222,15 @@
        <KIND>P</KIND>
       </RSFDO>
       <RSFDO>
-       <PARAMETER>IV_TEST</PARAMETER>
+       <PARAMETER>IV_DRYRUN</PARAMETER>
        <KIND>P</KIND>
       </RSFDO>
       <RSFDO>
-       <PARAMETER>EV_COUNT</PARAMETER>
+       <PARAMETER>ES_RESULT</PARAMETER>
        <KIND>P</KIND>
       </RSFDO>
       <RSFDO>
-       <PARAMETER>EV_MSG</PARAMETER>
-       <KIND>P</KIND>
-      </RSFDO>
-      <RSFDO>
-       <PARAMETER>ET_RETURN</PARAMETER>
-       <KIND>P</KIND>
-      </RSFDO>
-     </DOCUMENTATION>
-    </item>
-    <item>
-     <FUNCNAME>ZFM_DYN_TAB_QUERY</FUNCNAME>
-     <REMOTE_CALL>R</REMOTE_CALL>
-     <SHORT_TEXT>Dynamic table query (whitelist/blacklist guard)</SHORT_TEXT>
-     <IMPORT>
-      <RSIMP>
-       <PARAMETER>QUERY_TABLE</PARAMETER>
-       <TYP>DD02L-TABNAME</TYP>
-      </RSIMP>
-      <RSIMP>
-       <PARAMETER>NO_DATA</PARAMETER>
-       <DEFAULT>SPACE</DEFAULT>
-       <OPTIONAL>X</OPTIONAL>
-       <TYP>SONV-FLAG</TYP>
-      </RSIMP>
-      <RSIMP>
-       <PARAMETER>ROWSKIPS</PARAMETER>
-       <DEFAULT>0</DEFAULT>
-       <OPTIONAL>X</OPTIONAL>
-       <TYP>I</TYP>
-      </RSIMP>
-      <RSIMP>
-       <PARAMETER>ROWCOUNT</PARAMETER>
-       <DEFAULT>0</DEFAULT>
-       <OPTIONAL>X</OPTIONAL>
-       <TYP>I</TYP>
-      </RSIMP>
-     </IMPORT>
-     <EXPORT>
-      <RSEXP>
-       <PARAMETER>DATA</PARAMETER>
-       <TYP>STRING</TYP>
-      </RSEXP>
-     </EXPORT>
-     <TABLES>
-      <RSTBL>
-       <PARAMETER>OPTIONS</PARAMETER>
-       <DBSTRUCT>/SAPDS/RFC_DB_OPT</DBSTRUCT>
-      </RSTBL>
-      <RSTBL>
-       <PARAMETER>FIELDS</PARAMETER>
-       <DBSTRUCT>ZDYN_RFC_DB_FLD</DBSTRUCT>
-      </RSTBL>
-     </TABLES>
-     <DOCUMENTATION>
-      <RSFDO>
-       <PARAMETER>QUERY_TABLE</PARAMETER>
-       <KIND>P</KIND>
-      </RSFDO>
-      <RSFDO>
-       <PARAMETER>NO_DATA</PARAMETER>
-       <KIND>P</KIND>
-      </RSFDO>
-      <RSFDO>
-       <PARAMETER>ROWSKIPS</PARAMETER>
-       <KIND>P</KIND>
-      </RSFDO>
-      <RSFDO>
-       <PARAMETER>ROWCOUNT</PARAMETER>
-       <KIND>P</KIND>
-      </RSFDO>
-      <RSFDO>
-       <PARAMETER>DATA</PARAMETER>
-       <KIND>P</KIND>
-      </RSFDO>
-      <RSFDO>
-       <PARAMETER>OPTIONS</PARAMETER>
-       <KIND>P</KIND>
-      </RSFDO>
-      <RSFDO>
-       <PARAMETER>FIELDS</PARAMETER>
+       <PARAMETER>ET_ERRORS</PARAMETER>
        <KIND>P</KIND>
       </RSFDO>
      </DOCUMENTATION>
