@@ -18,9 +18,12 @@ INTERFACE zif_dyn_rule_source
          END OF ty_write_rule.
 
 *   写侧原始行：存在性 / 放行标志 / 行数上限 / 过期日的解释（505-507）
-*   由编排器按上下文做，本方法只负责取数
+*   由编排器按上下文做，本方法只负责取数。
+*   自引用硬拒绝：iv_table = ZDYN_TAB_RULES 自身时 ev_no = 537 且
+*   rs_rule 不填 —— 编排器见到 ev_no <> '000' 必须短路，不再解释行。
   METHODS get_write_rule
     IMPORTING iv_table       TYPE tabname
+    EXPORTING ev_no          TYPE symsgno
     RETURNING VALUE(rs_rule) TYPE ty_write_rule.
 
 *   查侧准入判定（通配 + 黑白名单 + 自引用排除一步完成）：

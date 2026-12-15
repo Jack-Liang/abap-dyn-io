@@ -95,13 +95,14 @@ ZFM_DYN_ABAP_RUN ─────► ZCL_DYN_ABAP_RUN（只需 AUTHORITY + AUDIT�
 
 ### 阶段 3：基础实现层（1.5d）
 
-- [ ] `ZCL_DYN_JSON_ROWS` 实现 `ZIF_DYN_ROW_SOURCE`（解析逻辑不动，类型引用切换）
-- [ ] `ZCL_DYN_META_DDIC`：DD02L/DD03L/RTTI；`build_key_where` 从现 `patch_row` 迁移并补强（字符类转义保留；非字符主键类型白名单化，RAW 等直接报错）
-- [ ] `ZCL_DYN_RULE_DB`：SELECT `ZDYN_TAB_RULES`；CP 通配匹配；deny 优先；**自引用双向排除**（写 537 / 查 610）；`QUERY_MAX_ROW` 读取
-- [ ] `ZCL_DYN_AUTH_SAP`：三个 AUTHORITY-CHECK（写 02 / 读 03 / S_DEVELOP OBJNAME=`ZAI_DYN`）
-- [ ] `ZCL_DYN_MESSAGE`：去前缀，仅渲染 T100 + detail；常量池引用
-- [ ] `ZCL_DYN_AUDIT_BAL`：BAL_LOG_CREATE/MSG_ADD/DB_SAVE；SLG0 对象 `ZDYN`（**手工步骤**，abapGit 不可传输）；返回 log_id（uuid）
-- DoD：单测全绿（stub 驱动，零 DDIC 依赖）；abaplint 通过
+- [x] `ZCL_DYN_JSON_ROWS` 实现 `ZIF_DYN_ROW_SOURCE`（2026-12-15，解析逻辑不动，类型引用切到接口全名——abaplint 解析不了 ALIASES 语句，见 DEV_ENVIRONMENT.md §8 #7；**顺手修真 bug**：CONDENSE 只认空格，`\n/\t` 开头的合法 JSON 被误判 512，改为显式剥 BOM + 跳过 RFC 8259 全部空白）
+- [x] `ZCL_DYN_META_DDIC`：DD02L/DD03L/RTTI；`build_key_where` 自 `patch_row` 迁移并补强（字符类转义保留；数值白名单裸写 INT1-8/DEC/CURR/QUAN/FLTP/DF16_DEC/DF34_DEC；RAW/STRG 等 539 拒绝；空键清单拒绝）；`build_literal` 同规则（空串 = 显式置空 `''`）；新消息 539/540
+- [x] `ZCL_DYN_RULE_DB`：SELECT `ZDYN_TAB_RULES`；`match_rules` 纯函数公开（abaplint check_syntax 不建模友元，测试类直驱）——CP 通配、deny 优先、清空=关闸、自引用双向排除（写 537 / 查 610）；`QUERY_MAX_ROW` 只认精确键行
+- [x] `ZCL_DYN_AUTH_SAP`：三个 AUTHORITY-CHECK（写 02 / 读 03 / S_DEVELOP OBJNAME=`ZAI_DYN`）；测试只冒烟（AUTHORITY-CHECK 不可替身，授权正确性阶段 8 STAUTHTRACE 实测）
+- [x] `ZCL_DYN_MESSAGE`：去前缀，仅渲染 T100 + detail；error/success 保留语义入口渲染相同；常量池引用（测试用 `zif_dyn_msg_no=>c_*`）；号段常量补 538-540
+- [x] `ZCL_DYN_AUDIT_BAL`：BAL_LOG_CREATE（ZDYN/TOOL，extnumber=摘要）→ MSG_ADD（ZDYN_MSG 538）→ DB_SAVE → 返回 BALOGNR（与 `ZDYN_S_RESULT-LOG_ID` 同型，计划里"uuid"的提法据此修正）；SLG0 对象 `ZDYN` 仍为**手工步骤**（阶段 6），未建时优雅返回空
+- [x] 附带：v1 `ZCL_DYN_TABLE_WRITER` 引用切到 `zif_dyn_row_source`（a4h 端被用户同步进来的 v1 writer 因 json_rows 接口化编译断链）；v1 各测试类清除 `E:`/`OK:` 前缀断言（7 处）
+- DoD：单测全绿 ✓（2026-12-15 a4h 包级 aUnit **70 tests / 0 alerts**；接口先 ADT PUT、类走导入器 A4HK900210）；abaplint 0 issue / 63 文件 ✓；教训：abaplint check_syntax 非全类型检查（ABAP_ENCU 不存在、NUMC 字面量两例漏网），以网关 ADT syntax 端点复核（DEV_ENVIRONMENT.md §8 #7/#8）
 
 ### 阶段 4：写策略族（1.5d）
 

@@ -48,6 +48,11 @@ INTERFACE zif_dyn_msg_no
   CONSTANTS c_no_cross_client         TYPE symsgno VALUE '536'.
   CONSTANTS c_no_rules_self_write     TYPE symsgno VALUE '537'.
 
+* audit / meta：工具留痕与动态字面量构造（写路径共用段顺延）
+  CONSTANTS c_no_tool_call_logged     TYPE symsgno VALUE '538'.
+  CONSTANTS c_no_key_type_unsupported TYPE symsgno VALUE '539'.
+  CONSTANTS c_no_key_field_missing    TYPE symsgno VALUE '540'.
+
 * query：动态查询 600-610
   CONSTANTS c_no_q_table_empty        TYPE symsgno VALUE '600'.
   CONSTANTS c_no_q_table_missing      TYPE symsgno VALUE '601'.

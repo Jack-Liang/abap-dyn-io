@@ -106,7 +106,7 @@ CLASS zcl_dyn_table_writer IMPLEMENTATION.
   METHOD write.
     DATA: lv_tab   TYPE tabname,
           lv_mode  TYPE char1,
-          lt_rows  TYPE zcl_dyn_json_rows=>tt_rows,
+          lt_rows  TYPE zif_dyn_row_source=>tt_rows,
           lt_given TYPE ty_fld_tab,
           lt_key   TYPE ty_key_tab,
           ls_meta  TYPE ty_meta,
@@ -123,8 +123,8 @@ CLASS zcl_dyn_table_writer IMPLEMENTATION.
     FIELD-SYMBOLS: <ls_line>  TYPE any,
                    <lt_tab>   TYPE STANDARD TABLE,
                    <lv_field> TYPE any,
-                   <ls_row>   TYPE zcl_dyn_json_rows=>ty_row,
-                   <ls_pair>  TYPE zcl_dyn_json_rows=>ty_pair.
+                   <ls_row>   TYPE zif_dyn_row_source=>ty_row,
+                   <ls_pair>  TYPE zif_dyn_row_source=>ty_pair.
 
 *-- 1. 入参校验 -------------------------------------------------------
     lv_tab  = to_upper( iv_table ).
@@ -186,7 +186,7 @@ CLASS zcl_dyn_table_writer IMPLEMENTATION.
     lt_key = load_keys( lv_tab ).
 
 *-- 4. 解析 JSON 行集合（只做语法层，不碰 DDIC）----------------------
-    DATA(ls_parsed) = zcl_dyn_json_rows=>parse( iv_data ).
+    DATA(ls_parsed) = NEW zcl_dyn_json_rows( )->zif_dyn_row_source~parse( iv_data ).
     IF ls_parsed-error IS NOT INITIAL.
       rs_result-msg = ls_parsed-error.
       RETURN.

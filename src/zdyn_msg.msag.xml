@@ -239,6 +239,24 @@
     <T100>
      <SPRSL>E</SPRSL>
      <ARBGB>ZDYN_MSG</ARBGB>
+     <MSGNR>538</MSGNR>
+     <TEXT>Tool call logged: &amp;</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
+     <MSGNR>539</MSGNR>
+     <TEXT>Unsupported type &amp; for dynamic WHERE or SET literal</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
+     <MSGNR>540</MSGNR>
+     <TEXT>Key field &amp; not found in row work area</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>600</MSGNR>
      <TEXT>Query table name must not be empty</TEXT>
     </T100>
@@ -575,6 +593,21 @@
      <SPRSL>1</SPRSL>
      <MSGNR>537</MSGNR>
      <TEXT>禁止通过本工具写规则表 ZDYN_TAB_RULES</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>538</MSGNR>
+     <TEXT>工具调用已记录：&amp;</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>539</MSGNR>
+     <TEXT>类型 &amp; 不支持动态 WHERE/SET 字面量构造</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>540</MSGNR>
+     <TEXT>行工作区中找不到主键字段 &amp;</TEXT>
     </item>
     <item>
      <SPRSL>1</SPRSL>

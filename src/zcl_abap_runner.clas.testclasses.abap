@@ -19,9 +19,9 @@ CLASS ltcl_abap_runner IMPLEMENTATION.
     mo_r = NEW zcl_abap_runner( ).
   ENDMETHOD.
   METHOD run_empty_source.
+    " v2 无前缀协议：不再断言 E:/OK: 前缀
     DATA(ls) = mo_r->run( iv_source = `` iv_test = 'C' ).
     cl_abap_unit_assert=>assert_true( xsdbool( ls-msg CS 'IV_SOURCE is empty' ) ).
-    cl_abap_unit_assert=>assert_true( xsdbool( ls-msg CP 'E:*' ) ).
   ENDMETHOD.
   METHOD run_rejects_wrapper.
     " FORM/PROGRAM/FORM 包装语句在 run() 内部被 check_wrapper 拒绝
@@ -51,7 +51,6 @@ CLASS ltcl_abap_runner IMPLEMENTATION.
   METHOD run_exec_returns_out.
     DATA(ls) = mo_r->run( iv_source = `cv_out = 'it works'.` iv_test = ' ' ).
     cl_abap_unit_assert=>assert_true( xsdbool( ls-msg CS 'executed' ) ).
-    cl_abap_unit_assert=>assert_true( xsdbool( ls-msg CP 'OK:*' ) ).
     cl_abap_unit_assert=>assert_equals( exp = 'it works' act = ls-out ).
   ENDMETHOD.
 ENDCLASS.

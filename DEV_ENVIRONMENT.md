@@ -31,9 +31,11 @@ a4h（ABAP Platform 816，dev client）
 **MSAG XML 格式纪律（2026-12-14 血泪教训）**：abapGit 的 msag 格式 = `<T100A>`（类头）+ `<T100>` 容器内 **E 行（每行必须带 `<ARBGB>`）** + `<T100T>`（类描述）+ `<T100_TEXTS>` 容器内 `<item>` 行（翻译，无 ARBGB）。仓库旧文件行内缺 `<ARBGB>`，导入会产生 arbgb='' 的孤儿行（SELECT 查不到但污染表）——已重建 `zdyn_msg.msag.xml` 为规范格式。改 XML 后**每次导入都要重建 payload**（不要复用旧 base64）。
 
 **INTF 导入通道与 payload 路径纪律（2026-12-15 实测）**：
-- `Z_DYN_IMPORT_ABAPGIT` 导入 **INTF 在 a4h/816 必炸**：`SEO_INTERFACE_CREATE_COMPLETE` 内部传输登记链在内核抛 EU651 "Invalid parameter OBJECT/OBJECTCLASS"（全 LSEO* 家族 17.6 万行与相关类池均无此字面量，内核行为；abapGit 引擎与上游 main 同构无补丁；DDIC/CLAS/MSAG/TOBJ 不受影响）。INTF 改走网关 ADT 端点 `POST /api/objects/{type}/{name}/create`（body：`description` 必填 + `devclass` + `transport` + `source`，一次建壳、写源、激活，已验证 7/7）；
+- `Z_DYN_IMPORT_ABAPGIT` 导入 **INTF 在 a4h/816 必炸**：`SEO_INTERFACE_CREATE_COMPLETE` 内部传输登记链在内核抛 EU651 "Invalid parameter OBJECT/OBJECTCLASS"（全 LSEO* 家族 17.6 万行与相关类池均无此字面量，内核行为；abapGit 引擎与上游 main 同构无补丁；DDIC/CLAS/MSAG/TOBJ 不受影响）。INTF 改走网关 ADT 端点 `POST /api/objects/{type}/{name}/create`（body：`description` 必填 + `devclass` + `transport` + `source`，一次建壳、写源、激活，已验证 7/7）；**INTF 已存在后的更新**走 `PUT /api/objects/{type}/{name}/source`（导入器的 update 路径同样调 SEO create，必炸）；
 - payload 的 `files[].path` 必须是 `/src/`（**带前导斜杠**）：传 `src/` 时文件不匹配 abapGit 起始文件夹，被静默过滤——表现为 `OK:true` + 空 LOG 的假成功（对象一个都没建）；
-- 网关 `/api/rfc` 的 `string_outputs` 值不接受 `null`（报 `MaxLen` 契约错），字符串/整型 EXPORT 统一走 `auto_outputs`。
+- 网关 `/api/rfc` 的 `string_outputs` 值不接受 `null`（报 `MaxLen` 契约错），字符串/整型 EXPORT 统一走 `auto_outputs`；
+- 对象已登记在某个未释放请求里（如 ADT create 挂 A4HK900208、导入器挂 A4HK900210）后，ADT 写入必须传**同一个**请求号，跨请求写入报 `ExceptionResourceLockConflict`；
+- 网关 `GET objects/class/*/source` **不含测试类**（只回主 include）：测试类只能经导入器（abapGit `.clas.testclasses.abap`）落库；主源码与测试类改动要分两路确认。
 
 **已知缺口（待网关侧解决，当前已完全绕开）**：网关 `import/object`、`import/package`、`export/package` 的 devclass 校验只允许 `[A-Z0-9_$/]`，拒绝连字符包名（系统本身支持）。现走 `Z_DYN_IMPORT_ABAPGIT`（RFC 层无此校验）；导出快照用桥 `op=serialize`（同样无校验）。若用户愿意改网关 `validate_devclass` 正则（`src/export.rs`），两条通道可并存。
 
@@ -97,5 +99,7 @@ a4h（ABAP Platform 816，dev client）
 | 4 | **严格 SQL 语法默认开启**：SELECT 列表必须逗号分隔（classrun 片段与测试类同适用） | 一律写 `SELECT a, b FROM ... WHERE f = @x` |
 | 5 | **aUnit 的语法检查比对象激活更严**：激活成功 ≠ 测试可跑；SELECT 结果的内联声明（`INTO TABLE @DATA(...)`）行类型推断为 generic 时，传 `N(3)` 参数报 not compatible | 测试类里表类型/行变量显式声明；T100-MSGNR 是 CHAR3，与 SYMSGNO（N3）互传需 `CONV` |
 | 6 | **MSAG 写入两个网关缺陷**（用户项目待修）：① 结构化 `PUT msag messages` 写出的 T100 行 `SPRSL=''`（ADT messageClass PUT 文档缺 `adtcore:language`）；② `import/object` 两引擎均不落 T100 文本。当前修复通道：`abap/run` 片段直修 T100（读坏行→补 SPRSL→MODIFY 重插），中文翻译待网关修复或片段方案扩展 | — |
+| 7 | **abaplint 工具边界**（v757 配置实测）：① `ALIASES` 语句报 parser_error——接口成员一律用 `zif_*=>/zif_*~` 全名引用，不用别名；② `check_syntax` 不建模友元——测试类直驱的私有方法/类型提为公开（如 RULE_DB 的 `match_rules`）；③ `check_syntax` 非全类型检查：`ABAP_ENCU`（本系统不存在的 DDIC 类型）与 NUMC(2) 字段收字母字面量两例漏网、真编译才炸 | 新代码过 abaplint 后，编译级复核走网关 `POST /api/objects/{type}/{name}/syntax`（回填 GET source 检查） |
+| 8 | **CONDENSE 只认空格**（与 §8 #2 CP 尾空格同族）：`\n`/`\t` 开头的输入经 CONDENSE 归一后首字符仍是控制符——JSON 解析按 RFC 8259 WS 显式跳过空白，禁止依赖 CONDENSE 做语义判断 | 空白归一用 `cl_abap_char_utilities=>newline/horizontal_tab/cr_lf` 显式比较 |
 
 **冒烟记录（2026-12-14，D12）**：对象创建/激活（class/prog/package + 传输自动挂 A4HK900202）✓；abapgit 引擎导入 `ZCL_DYN_MESSAGE`（含 4 个测试方法）+ `ZDYN_MSG`（56 条 EN）✓；aUnit 4/4 绿（修复行为差异 #1/#2/#3/#5 后）✓；冒烟对象已清理，`ZDYN_STAGE` staging 包保留作为 §2 缺口的绕行通道。本地 lint：`npm install --no-save @abaplint/cli` 后 `node_modules/.bin/abaplint` = 0 issue / 30 文件。

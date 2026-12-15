@@ -26,7 +26,7 @@ ENDCLASS.
 
 CLASS ltcl_dyn_json_rows IMPLEMENTATION.
   METHOD array_of_rows.
-    DATA(rs) = zcl_dyn_json_rows=>parse( `[{"id":1,"name":"a"},{"id":2,"name":"b"}]` ).
+    DATA(rs) = NEW zcl_dyn_json_rows( )->zif_dyn_row_source~parse( `[{"id":1,"name":"a"},{"id":2,"name":"b"}]` ).
     cl_abap_unit_assert=>assert_initial( rs-error ).
     cl_abap_unit_assert=>assert_equals( exp = 2 act = lines( rs-rows ) ).
     cl_abap_unit_assert=>assert_equals( exp = '1' act = rs-rows[ 1 ]-pairs[ name = 'ID' ]-value ).
@@ -34,14 +34,14 @@ CLASS ltcl_dyn_json_rows IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD single_object.
-    DATA(rs) = zcl_dyn_json_rows=>parse( `{"ID":1,"NAME":"a"}` ).
+    DATA(rs) = NEW zcl_dyn_json_rows( )->zif_dyn_row_source~parse( `{"ID":1,"NAME":"a"}` ).
     cl_abap_unit_assert=>assert_initial( rs-error ).
     cl_abap_unit_assert=>assert_equals( exp = 1 act = lines( rs-rows ) ).
     cl_abap_unit_assert=>assert_equals( exp = 2 act = lines( rs-rows[ 1 ]-pairs ) ).
   ENDMETHOD.
 
   METHOD keys_are_uppercased.
-    DATA(rs) = zcl_dyn_json_rows=>parse( `[{"Mandt":"001","char20":"K"}]` ).
+    DATA(rs) = NEW zcl_dyn_json_rows( )->zif_dyn_row_source~parse( `[{"Mandt":"001","char20":"K"}]` ).
     cl_abap_unit_assert=>assert_initial( rs-error ).
     cl_abap_unit_assert=>assert_equals( exp = '001' act = rs-rows[ 1 ]-pairs[ name = 'MANDT' ]-value ).
     cl_abap_unit_assert=>assert_equals( exp = 'K' act = rs-rows[ 1 ]-pairs[ name = 'CHAR20' ]-value ).
@@ -49,7 +49,7 @@ CLASS ltcl_dyn_json_rows IMPLEMENTATION.
 
   METHOD strings_decoded.
     DATA lv_newline TYPE c LENGTH 1.
-    DATA(rs) = zcl_dyn_json_rows=>parse(
+    DATA(rs) = NEW zcl_dyn_json_rows( )->zif_dyn_row_source~parse(
         `[{"A":"x=y;z","B":"line1\nline2","C":"q\"r","D":"back\\slash","E":"中文","F":"\u0041"}]` ).
     cl_abap_unit_assert=>assert_initial( rs-error ).
     DATA(lt_pairs) = rs-rows[ 1 ]-pairs.
@@ -63,7 +63,7 @@ CLASS ltcl_dyn_json_rows IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD numbers_kept_verbatim.
-    DATA(rs) = zcl_dyn_json_rows=>parse(
+    DATA(rs) = NEW zcl_dyn_json_rows( )->zif_dyn_row_source~parse(
         `[{"A":1,"B":-3,"C":1.50,"D":1e3,"E":123456789012345678901234567890}]` ).
     cl_abap_unit_assert=>assert_initial( rs-error ).
     DATA(lt_pairs) = rs-rows[ 1 ]-pairs.
@@ -76,7 +76,7 @@ CLASS ltcl_dyn_json_rows IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD bool_and_null.
-    DATA(rs) = zcl_dyn_json_rows=>parse( `[{"A":true,"B":false,"C":null,"D":""}]` ).
+    DATA(rs) = NEW zcl_dyn_json_rows( )->zif_dyn_row_source~parse( `[{"A":true,"B":false,"C":null,"D":""}]` ).
     cl_abap_unit_assert=>assert_initial( rs-error ).
     DATA(lt_pairs) = rs-rows[ 1 ]-pairs.
     cl_abap_unit_assert=>assert_equals( exp = 'X' act = lt_pairs[ name = 'A' ]-value ).
@@ -89,80 +89,79 @@ CLASS ltcl_dyn_json_rows IMPLEMENTATION.
 
   METHOD whitespace_and_bom.
     DATA lv_bom TYPE string.
-    DATA(rs) = zcl_dyn_json_rows=>parse( |   \n\t[ \{ "A" : 1 \} ]  | ).
+    DATA(rs) = NEW zcl_dyn_json_rows( )->zif_dyn_row_source~parse( |   \n\t[ \{ "A" : 1 \} ]  | ).
     cl_abap_unit_assert=>assert_initial( rs-error ).
     cl_abap_unit_assert=>assert_equals( exp = 1 act = lines( rs-rows ) ).
     cl_abap_unit_assert=>assert_equals( exp = '1' act = rs-rows[ 1 ]-pairs[ name = 'A' ]-value ).
 
     lv_bom = cl_abap_conv_in_ce=>uccp( 'FEFF' ).
-    rs = zcl_dyn_json_rows=>parse( |{ lv_bom }[\{"A":1\}]| ).
+    rs = NEW zcl_dyn_json_rows( )->zif_dyn_row_source~parse( |{ lv_bom }[\{"A":1\}]| ).
     cl_abap_unit_assert=>assert_initial( rs-error ).
     cl_abap_unit_assert=>assert_equals( exp = 1 act = lines( rs-rows ) ).
   ENDMETHOD.
 
   METHOD empty_input.
-    DATA(rs) = zcl_dyn_json_rows=>parse( `` ).
+    " v2 无前缀协议：文本即 T100 原文，不再断言 E:/OK: 前缀
+    DATA(rs) = NEW zcl_dyn_json_rows( )->zif_dyn_row_source~parse( `` ).
     cl_abap_unit_assert=>assert_true( xsdbool( rs-error CS 'IV_DATA is empty' ) ).
-    cl_abap_unit_assert=>assert_true( xsdbool( rs-error CP 'E:*' ) ).
-    rs = zcl_dyn_json_rows=>parse( `   ` ).
+    rs = NEW zcl_dyn_json_rows( )->zif_dyn_row_source~parse( `   ` ).
     cl_abap_unit_assert=>assert_true( xsdbool( rs-error CS 'IV_DATA is empty' ) ).
   ENDMETHOD.
 
   METHOD legacy_format.
     " 旧的 NAME=VALUE; 文本格式不再接受，报错里要明确说出来
-    DATA(rs) = zcl_dyn_json_rows=>parse( `CHAR20=K1;CHAR50=hello` ).
+    DATA(rs) = NEW zcl_dyn_json_rows( )->zif_dyn_row_source~parse( `CHAR20=K1;CHAR50=hello` ).
     cl_abap_unit_assert=>assert_true( xsdbool( rs-error CS 'no longer supported' ) ).
-    cl_abap_unit_assert=>assert_true( xsdbool( rs-error CP 'E:*' ) ).
   ENDMETHOD.
 
   METHOD top_level_scalar.
-    DATA(rs) = zcl_dyn_json_rows=>parse( `"just a string"` ).
+    DATA(rs) = NEW zcl_dyn_json_rows( )->zif_dyn_row_source~parse( `"just a string"` ).
     cl_abap_unit_assert=>assert_true( xsdbool( rs-error CS 'array of row objects' ) ).
-    rs = zcl_dyn_json_rows=>parse( `123` ).
+    rs = NEW zcl_dyn_json_rows( )->zif_dyn_row_source~parse( `123` ).
     cl_abap_unit_assert=>assert_true( xsdbool( rs-error CS 'array of row objects' ) ).
   ENDMETHOD.
 
   METHOD invalid_json.
-    DATA(rs) = zcl_dyn_json_rows=>parse( `[{"A":1,}]` ).
+    DATA(rs) = NEW zcl_dyn_json_rows( )->zif_dyn_row_source~parse( `[{"A":1,}]` ).
     cl_abap_unit_assert=>assert_true( xsdbool( rs-error CS 'not valid JSON' ) ).
     " 顶层值后面拖了东西同样算写坏
-    rs = zcl_dyn_json_rows=>parse( `[{"A":1}] trailing` ).
+    rs = NEW zcl_dyn_json_rows( )->zif_dyn_row_source~parse( `[{"A":1}] trailing` ).
     cl_abap_unit_assert=>assert_true( xsdbool( rs-error CS 'not valid JSON' ) ).
-    rs = zcl_dyn_json_rows=>parse( `[{'A':1}]` ).
+    rs = NEW zcl_dyn_json_rows( )->zif_dyn_row_source~parse( `[{'A':1}]` ).
     cl_abap_unit_assert=>assert_true( xsdbool( rs-error CS 'not valid JSON' ) ).
   ENDMETHOD.
 
   METHOD element_not_object.
-    DATA(rs) = zcl_dyn_json_rows=>parse( `[{"A":1},2]` ).
+    DATA(rs) = NEW zcl_dyn_json_rows( )->zif_dyn_row_source~parse( `[{"A":1},2]` ).
     cl_abap_unit_assert=>assert_true( xsdbool( rs-error CS 'Row 2 must be a JSON object' ) ).
   ENDMETHOD.
 
   METHOD empty_row.
-    DATA(rs) = zcl_dyn_json_rows=>parse( `[{"A":1},{}]` ).
+    DATA(rs) = NEW zcl_dyn_json_rows( )->zif_dyn_row_source~parse( `[{"A":1},{}]` ).
     cl_abap_unit_assert=>assert_true( xsdbool( rs-error CS 'Row 2 must contain at least one field' ) ).
   ENDMETHOD.
 
   METHOD nested_value.
-    DATA(rs) = zcl_dyn_json_rows=>parse( `[{"A":{"X":1}}]` ).
+    DATA(rs) = NEW zcl_dyn_json_rows( )->zif_dyn_row_source~parse( `[{"A":{"X":1}}]` ).
     cl_abap_unit_assert=>assert_true( xsdbool( rs-error CS 'Row 1 field A must be scalar' ) ).
-    rs = zcl_dyn_json_rows=>parse( `[{"A":1},{"B":[1,2]}]` ).
+    rs = NEW zcl_dyn_json_rows( )->zif_dyn_row_source~parse( `[{"A":1},{"B":[1,2]}]` ).
     cl_abap_unit_assert=>assert_true( xsdbool( rs-error CS 'Row 2 field B must be scalar' ) ).
   ENDMETHOD.
 
   METHOD duplicate_field.
     " 大小写不同、JSON 层面合法，映射到 DDIC 字段后是同一个，按重复报错
-    DATA(rs) = zcl_dyn_json_rows=>parse( `[{"A":1,"a":2}]` ).
+    DATA(rs) = NEW zcl_dyn_json_rows( )->zif_dyn_row_source~parse( `[{"A":1,"a":2}]` ).
     cl_abap_unit_assert=>assert_true( xsdbool( rs-error CS 'Row 1 duplicate field A' ) ).
   ENDMETHOD.
 
   METHOD empty_key.
-    DATA(rs) = zcl_dyn_json_rows=>parse( `[{"A":1,"":2}]` ).
+    DATA(rs) = NEW zcl_dyn_json_rows( )->zif_dyn_row_source~parse( `[{"A":1,"":2}]` ).
     cl_abap_unit_assert=>assert_true( xsdbool( rs-error CS 'Row 1 has an empty field name' ) ).
   ENDMETHOD.
 
   METHOD no_rows.
     " 空数组语法上合法，由 writer 决定怎么报
-    DATA(rs) = zcl_dyn_json_rows=>parse( `[]` ).
+    DATA(rs) = NEW zcl_dyn_json_rows( )->zif_dyn_row_source~parse( `[]` ).
     cl_abap_unit_assert=>assert_initial( rs-error ).
     cl_abap_unit_assert=>assert_initial( rs-rows ).
   ENDMETHOD.

@@ -65,9 +65,9 @@ CLASS ltcl_dyn_table_writer IMPLEMENTATION.
     mo_w->set_rule( ).
   ENDMETHOD.
   METHOD bad_mode.
+    " v2 无前缀协议：不再断言 E:/OK: 前缀
     DATA(ls) = mo_w->write( iv_table = c_tab iv_mode = 'X' iv_data = c_row iv_test = 'X' ).
     cl_abap_unit_assert=>assert_true( xsdbool( ls-msg CS 'invalid IV_MODE' ) ).
-    cl_abap_unit_assert=>assert_true( xsdbool( ls-msg CP 'E:*' ) ).
   ENDMETHOD.
   METHOD empty_table.
     DATA(ls) = mo_w->write( iv_table = '' iv_mode = 'M' iv_data = c_row iv_test = 'X' ).
@@ -157,14 +157,14 @@ CLASS ltcl_dyn_table_writer IMPLEMENTATION.
   METHOD dry_run_ok.
     DATA(ls) = mo_w->write( iv_table = c_tab iv_mode = 'M'
                             iv_data = `[{"CHAR20":"K1","CHAR50":"hello"}]` iv_test = 'X' ).
-    cl_abap_unit_assert=>assert_true( xsdbool( ls-msg CP 'OK: Dry run*' ) ).
+    cl_abap_unit_assert=>assert_true( xsdbool( ls-msg CP 'Dry run*' ) ).
     cl_abap_unit_assert=>assert_equals( exp = 1 act = ls-count ).
   ENDMETHOD.
   METHOD dry_run_single_object.
     " 顶层单个行对象 = 一行
     DATA(ls) = mo_w->write( iv_table = c_tab iv_mode = 'M'
                             iv_data = `{"CHAR20":"K1","CHAR50":"x"}` iv_test = 'X' ).
-    cl_abap_unit_assert=>assert_true( xsdbool( ls-msg CP 'OK: Dry run*' ) ).
+    cl_abap_unit_assert=>assert_true( xsdbool( ls-msg CP 'Dry run*' ) ).
     cl_abap_unit_assert=>assert_equals( exp = 1 act = ls-count ).
   ENDMETHOD.
   METHOD dry_run_value_types.
@@ -172,13 +172,13 @@ CLASS ltcl_dyn_table_writer IMPLEMENTATION.
     DATA(ls) = mo_w->write( iv_table = c_tab iv_mode = 'M'
                             iv_data = `[{"CHAR20":"K=1;","INT4":17,"char50":"a\"b\\c\n中文"}]`
                             iv_test = 'X' ).
-    cl_abap_unit_assert=>assert_true( xsdbool( ls-msg CP 'OK: Dry run*' ) ).
+    cl_abap_unit_assert=>assert_true( xsdbool( ls-msg CP 'Dry run*' ) ).
     cl_abap_unit_assert=>assert_equals( exp = 1 act = ls-count ).
   ENDMETHOD.
   METHOD p_dry_run.
     DATA(ls) = mo_w->write( iv_table = c_tab iv_mode = 'P'
                             iv_data = `[{"CHAR20":"K1","INT4":9}]` iv_test = 'X' ).
-    cl_abap_unit_assert=>assert_true( xsdbool( ls-msg CP 'OK: Dry run*' ) ).
+    cl_abap_unit_assert=>assert_true( xsdbool( ls-msg CP 'Dry run*' ) ).
     cl_abap_unit_assert=>assert_equals( exp = 1 act = ls-count ).
   ENDMETHOD.
 ENDCLASS.

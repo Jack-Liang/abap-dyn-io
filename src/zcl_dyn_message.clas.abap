@@ -5,17 +5,19 @@ CLASS zcl_dyn_message DEFINITION
 
   PUBLIC SECTION.
 *----------------------------------------------------------------------*
-* 消息类 ZDYN_MSG 的统一出口。工具集里所有对外文本都从 T100 取，代码里
+* 消息类 ZDYN_MSG 的统一出口（v2）。对外文本一律从 T100 取，代码里
 * 不再手拼英文句子；这里负责：
 *   1) 把 MESSAGE ... INTO 的结果包成字符串
-*   2) 按返回协议加前缀：error( )   -> "E: "
-*                        success( ) -> "OK: "
-*   3) iv_detail 原样接在文本后面（": " 分隔）。MESSAGE 的 & 占位符
+*   2) iv_detail 原样接在文本后面（": " 分隔）。MESSAGE 的 & 占位符
 *      每个实参只保留前 50 个字符，数据库异常这类需要完整回显的
 *      长文本走 iv_detail，不要塞进占位符。
-* 占位符依次取 iv_v1..iv_v4；实参不限类型，按内部格式转成文本
-* （整数不带千分位，日期是 YYYYMMDD）。
-* 消息号在 T100 里不存在时 MESSAGE 不报错，文本会变成
+* v2 无前缀协议（D3）：成败由 ZDYN_S_RESULT-SUCCESS / MSG_NO 表达，
+* 不在文本里编码 —— error( ) / success( ) 仅保留语义入口，渲染相同。
+* 占位符依次取 iv_v1..iv_v4；实参先按内部格式转成文本（整数不带千分
+* 位，日期是 YYYYMMDD），避免运行时按登录语言重排（a4h/816 实测
+* INT4 1000 → "1.000"）。
+* 消息号常量一律引用 zif_dyn_msg_no=>c_*，不写裸数字。
+* 消息号在 T100 里不存在时 MESSAGE 不报错，文本会退化成
 * "TYPE:ID:NUMBER 参数" 的形态；本地测试类把 T100 里的每个消息号都
 * 取一遍来兜底。
 *----------------------------------------------------------------------*
@@ -39,11 +41,6 @@ CLASS zcl_dyn_message DEFINITION
 
   PRIVATE SECTION.
     CONSTANTS c_msgid TYPE symsgid VALUE 'ZDYN_MSG'.
-    " 反引号字面量：a4h/816 实测单引号字符字面量 'E: ' 在 VALUE/&& 上下文
-    " 会丢失尾随空格（反引号与字符串模板保留），这里必须用反引号保证前缀
-    " 格式 "E: "/"OK: " 稳定（见 DEVELOPMENT_PLAN 阶段 7 前缀协议废弃前的过渡）
-    CONSTANTS: c_prefix_error TYPE string VALUE `E: `,
-               c_prefix_ok    TYPE string VALUE `OK: `.
 
     CLASS-METHODS render
       IMPORTING iv_type        TYPE symsgty
@@ -81,13 +78,6 @@ CLASS zcl_dyn_message IMPLEMENTATION.
     IF iv_detail IS NOT INITIAL.
       rv_text = |{ rv_text }: { iv_detail }|.
     ENDIF.
-
-    CASE iv_type.
-      WHEN 'E' OR 'A' OR 'X'.
-        rv_text = c_prefix_error && rv_text.
-      WHEN 'S' OR 'I'.
-        rv_text = c_prefix_ok && rv_text.
-    ENDCASE.
   ENDMETHOD.
 
 
