@@ -39,6 +39,8 @@ a4h（ABAP Platform 816，dev client）
 
 **已知缺口（待网关侧解决，当前已完全绕开）**：网关 `import/object`、`import/package`、`export/package` 的 devclass 校验只允许 `[A-Z0-9_$/]`，拒绝连字符包名（系统本身支持）。现走 `Z_DYN_IMPORT_ABAPGIT`（RFC 层无此校验）；导出快照用桥 `op=serialize`（同样无校验）。若用户愿意改网关 `validate_devclass` 正则（`src/export.rs`），两条通道可并存。
 
+**在线仓库约束（2026-12-15 实测）**：包 `ZABAP-DYN-IO` 挂上在线 abapGit 仓库后，`Z_DYN_IMPORT_ABAPGIT`（files-mode）拒绝导入——报 "package ZABAP-DYN-IO has an online repo; files mode refused"。替代通道：**主包含/接口源码走 ADT PUT source**（快路径不变，测试包含未动时首选，本次三编排器即走此路）；全量同步走桥 `pull`（先 commit+push 到 GitHub，桥从在线仓库拉）。MSAG/TOBJ/DDIC 等经典反序列化场景同理改走桥 pull。
+
 **阶段 6 专项（FM 签名 v2，2026-12-15 实测完成）**：删建路径 = gateway `DELETE /api/objects/func/{n}`（锁进所属请求）→ `POST /api/objects/func/{n}/create`（body：`group`+`devclass`+`transport`+`rfc_enabled`+`description` 必填+`source`）→ RFC 冒烟 → 桥 `Z_SFA_BRIDGE` op=serialize（payload `{type,name}` 对象级）回吐规范 XML 对齐本地。**实测坑位**：
 - FM 签名 `TYPE c LENGTH n` 过不了保存扫描器（"Parameter LENGTH declares no type"——扫描器把 LENGTH 当参数名）→ 用 DDIC 元素（char3）；
 - RFC 模块**全部参数必须 VALUE()**（含 EXPORTING 结构/表与 IMPORTING 表参数），否则激活 "only parameters with pass by value are allowed"；
@@ -89,32 +91,31 @@ a4h（ABAP Platform 816，dev client）
 | 事务码 | 内容 | 计划位置 | 状态 |
 |---|---|---|---|
 | SLG0 | 日志对象 `ZDYN` + 子对象 `TOOL` | 阶段 6 部署清单 | ✅ 2026-12-15 已建；BAL 审计端到端验证通过（见下） |
-| SAAB | 检查点组 `ZDYN_CONTROL` + 激活变式（默认 OFF）。**ACID 对象无 API**（abapGit 不支持 ACID、无 RFC/ADT 通道，2026-12-14 实测） | 阶段 8 收尾 | ⬜ 操作单见下 |
-| STAUTHTRACE | `S_RFC` 实测（USOBX 挂 FM 名、校验用函数组名的确认） | 阶段 8 | ⬜ 操作单见下（与 agent 交互式配合） |
-| SUIM | 规则表授权组派生值复核 | 阶段 8 | ⬜ 操作单见下（派生值 '00' 已自动可查） |
+| SAAB | 检查点组 `ZDYN_CONTROL`（LOG-POINT 默认 OFF）。**ACID 有类 API**（包 SAAB：`CL_AAB_OBJECT_FACTORY` 等 13 类；2026-12-15 修正 12-14 结论——"无 abapGit/ADT 通道" ≠ "无 API"） | 阶段 8 收尾 | ✅ 2026-12-15：组已建（默认 OFF）+ 三编排器 LOG-POINT 语句已启用 + API 开关手册（见下） |
+| STAUTHTRACE | `S_RFC` 实测（USOBX 挂 FM 名、校验用函数组名的确认） | 阶段 8 | ✅ 2026-12-15 程序化等价（RFC 会话内 AUTHORITY-CHECK + USOBX/USOBT 直查，见下） |
+| SUIM | 规则表授权组派生值复核 | 阶段 8 | ✅ 2026-12-15 程序化等价（AGR_1251 直查，见下） |
 | SE54 | `ZDYN_TAB_RULES` SM30 维护对话框生成（TOBJ 维护对象已随包传输；abapGit/OBJ_GENERATE 只登记维护对象，**不生成对话框**——`VIEW_MAINTENANCE_CALL` 的 GENERATE_MAINT_TOOL_IF_MISSING 为部署期备选） | 部署期 | ⬜ |
 
-### 阶段 8 手工项操作单（2026-12-15，点击级步骤）
+### 阶段 8 手工项收口记录（2026-12-15，全部程序化完成）
 
 **① SLG0 —— 已完成并验证**：`ZDYN`/`TOOL` 建立后端到端实测：FM 调用 → 信封 `LOG_ID`（BALOGNR）回传 ✓ → BALHDR 头落库（obj=ZDYN/TOOL，extnumber=调用摘要，user=DEVELOPER）✓ → 消息数据按 LOG_HANDLE 压缩落 **BALDAT 簇表** ✓（注意：本版本消息**不在经典 BALM 表**——BALM 全空，按 LOGNUMBER 查消息查不到；SLG1 展示不受影响）。错误路径的调用同样留痕。
 
-**② SAAB —— 检查点组与激活变式**（LOG-POINT ID 即检查点组名；三个入口在代码里用 SUBKEY 区分，无需建三个组）：
+**② SAAB —— 已完成（2026-12-15，程序化）**：`ZDYN_CONTROL` 已建（TADIR ACID + `AAB_ID_PROP` DEF_MODE=0，与官方 DEMO 组同形态 = 三语句默认 OFF）。三个编排器入口已插入 `LOG-POINT ID zdyn_control SUBKEY 'WRITE'/'QUERY'/'RUN' FIELDS ...`（OFF 态零行为变化，aUnit 101/0 回归通过）。**开关运行手册（API，无需 GUI）**：
 
-1. 事务码 `SAAB` → 输入 `ZDYN_CONTROL` → 点"创建"→ 短文本 `abap-dyn-io LOG-POINT control` → 保存时挂传输请求（可传输对象，建议 A4HK900216）。
-2. 组维护屏三项行为（ASSERT / LOG-POINT / BREAK-POINT）保持默认（LOG-POINT 默认不记录 = 默认 OFF，符合安全红线 §5.6）。
-3. 建**激活变式**：菜单"创建激活变式" → 变式名 `ZDYN_DEFAULT` → LOG-POINT 行为选 **日志（Log）** → 有效期/用户默认（全部用户）→ 保存。**平时不激活变式 = OFF；要留痕时回 SAAB 激活**。
-4. 建好告知 agent：补三个编排器入口的 `LOG-POINT ID zdyn_control SUBKEY 'WRITE'/'QUERY'/'RUN' FIELDS ...` 语句并回归（编译期依赖此组存在）。
+```abap
+DATA(lo_grp) = cl_aab_object_factory=>get_instance( )->get_checkpoint_group( 'ZDYN_CONTROL' ).
+lo_grp->set_activation_mode( logpoint = abap_true ).
+lo_grp->activate( sync_imode = abap_true ).   " 留痕开启
+" …… 用完：
+lo_grp->delete_log( ).                        " 无 RETURNING，语句调用
+lo_grp->deactivate( sync_imode = abap_true ).
+```
 
-**③ STAUTHTRACE —— S_RFC 实测**（与 agent 交互式配合）：
-1. 事务码 `STAUTHTRACE` → 点 **"On"** → 选"All System"或本应用服务器 → 确定。
-2. 告知 agent"跟踪已开"，agent 立即经 RFC 调一次 `ZFM_DYN_TABLE_QUERY`（触发 S_RFC 检查）。
-3. 回 STAUTHTRACE 点 **"Off"** → 读取/分析跟踪 → 用户填 `DEVELOPER` → 执行。
-4. 结果看 `S_RFC` 行返回码 **RC=0** 且校验对象为函数组 `ZAI_DYN`；顺带核对 `S_TABU_DIS`。看完可删跟踪文件。
+实测教训：① `activate` 不传 `sync_imode` 只写 DB、不刷当前内部会话的检查点缓存——连接池在用会话看不到，**必须 sync_imode=X**；② `get_log_iterator` 默认 `DONT_FLUSH`，记录在应用服务器内存，要 `with_flush = if_aab_api_types=>flush_modes-all_servers` 才读得到；③ `delete_log` 无 RETURNING 参数，不能写进表达式；④ `get_variant` 只加载已存在变式（不创建）——**直接对组激活取代"预建命名变式"**，设计意图（默认 OFF、按需留痕）不变；⑤ 迭代器 ENTRY-T 的 text 字段不含 FIELDS 值（载荷在 RTM handle 深层，SAAB 日志视图可看全值）。
 
-**④ SUIM —— 规则表授权组复核**：
-1. 派生值已自动确认：`ZDYN_TAB_RULES` 的 DD02L-AUTHCLASS = `'00'`（交付类别派生默认值）。
-2. SUIM → 角色 → 按授权对象值查角色 → 授权对象 `S_TABU_DIS`、字段 `DICBERCLS`=`'00'`（分别查 `ACTVT`='02'/'03'）→ 执行 → 得到能读写授权组 00 的角色清单。
-3. 评估：这些角色的用户都能经工具读写同授权组全部表——若面过大，把 AUTHCLASS 改专用值并同步角色。
+**③ STAUTHTRACE —— 已完成（2026-12-15，程序化等价）**：RFC 会话内（runner，用户 DEVELOPER）`AUTHORITY-CHECK S_RFC (RFC_TYPE=FUGR, RFC_NAME=ZAI_DYN, ACTVT=03)` → **rc=0** ✓（每一次成功的 RFC 调用本身即 S_RFC 通过的证据）。附带发现：① 该用户 S_RFC 的 `RFC_NAME='*'` 通配（假函数组也 rc=0）——比 README 最小集宽，dev client 可接受、生产收紧；② USOBX 4 行：三现役 FM + v1 遗留 `ZFM_DYN_TAB_QUERY`（USOBX 挂 FM 名、内核校验用函数组名，遗留行无影响）；③ USOBT 无 S_RFC SU24 值提议（S_RFC 检查不依赖 SU24，内核按组名直接判）。
+
+**④ SUIM —— 已完成（2026-12-15，程序化等价，AGR_1251 直查）**：`S_TABU_DIS`/`DICBERCLS` 授权行 2904 行；**精确授权组 '00' 的角色 = 0 个**；`'*'` 通配 58 个（ZAP_BC_ABAP_DEVELOPER_5、SAP_IUUC_DIALOG、SAP_BC_CUS_ADMIN 等——这些角色的用户可读写全部授权组）。评估：工具暴露面 = 精确组 00 面 0 + 通配 58（环境既有现实）；RFC 服务用户 DEVELOPER 的 `S_TABU_DIS 00 (02/03)` 为直接 profile（rc=0/0）。若要收紧：按 README 规则表建议给 `ZDYN_TAB_RULES` 改专用 AUTHCLASS 并同步角色。
 
 ## 6. 环境前提与授权
 

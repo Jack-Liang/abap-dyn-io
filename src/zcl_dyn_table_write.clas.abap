@@ -143,6 +143,8 @@ CLASS zcl_dyn_table_write IMPLEMENTATION.
           lv_log    TYPE string,
           lt_strat_err TYPE zdyn_t_row_error.
     CLEAR: es_result, et_errors.
+    " 入口完整载荷留痕（检查点组 ZDYN_CONTROL，SAAB/API 按需开；默认 OFF = 无操作）
+    LOG-POINT ID zdyn_control SUBKEY 'WRITE' FIELDS iv_table iv_mode iv_commit iv_dryrun iv_data.
 
 *-- 1. 入参校验 ------------------------------------------------------
     lv_table = to_upper( iv_table ).
@@ -373,3 +375,4 @@ CLASS zcl_dyn_table_write IMPLEMENTATION.
                                 CHANGING  cs_result  = cs_result ).
   ENDMETHOD.
 ENDCLASS.
+

@@ -171,6 +171,8 @@ CLASS zcl_dyn_table_query IMPLEMENTATION.
           lv_authgrp TYPE dd02l-authclass.
     FIELD-SYMBOLS <lt_tab> TYPE STANDARD TABLE.
     CLEAR: es_result, ev_data, et_fields.
+    " 入口完整载荷留痕（检查点组 ZDYN_CONTROL，SAAB/API 按需开；默认 OFF = 无操作）
+    LOG-POINT ID zdyn_control SUBKEY 'QUERY' FIELDS iv_table iv_no_data iv_rowskips iv_rowcount iv_where.
 
     " 1. 表名
     lv_table = to_upper( iv_table ).
@@ -475,3 +477,4 @@ CLASS zcl_dyn_table_query IMPLEMENTATION.
                                  CHANGING  cs_result = cs_result ).
   ENDMETHOD.
 ENDCLASS.
+

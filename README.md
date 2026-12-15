@@ -343,7 +343,7 @@ writer 和 query 共用，键 `MANDT + TABNAME`（按 client 隔离）。
 ## 审计与留痕（双通道）
 
 1. **BAL（元数据，常开）**：编排器入口 `log_call` → SLG1 可查（对象 `ZDYN`/子对象 `TOOL`，extnumber=调用摘要，消息 538），`LOG_ID`（BALOGNR）经信封回传关联。SLG0 未建时优雅降级（log_id 空，不阻断业务）。
-2. **LOG-POINT（完整载荷，SAAB 按需开）**：检查点组 `ZDYN_CONTROL`（一个组，三个入口用 `SUBKEY 'WRITE'/'QUERY'/'RUN'` 区分），SAAB 建激活变式后记录完整载荷；**LOG-POINT 语句在 ACID 建好后启用**（编译期依赖检查点组存在）。
+2. **LOG-POINT（完整载荷，按需开）**：检查点组 `ZDYN_CONTROL`（一个组，三个入口用 `SUBKEY 'WRITE'/'QUERY'/'RUN'` 区分，LOG-POINT 语句已启用——**编译期依赖组存在，部署新系统须先建组**）。**默认 OFF**（组 `DEF_MODE=0`），需要留痕时经 API 开：`CL_AAB_OBJECT_FACTORY` → `get_checkpoint_group( 'ZDYN_CONTROL' )` → `set_activation_mode( logpoint = 'X' )` → `activate( sync_imode = 'X' )`，用完 `delete_log( )` + `deactivate( sync_imode = 'X' )`；或 SAAB GUI 等价操作（`sync_imode` 必传，否则只写 DB、在用会话看不到）。
 
 ## 部署清单（v2）
 
@@ -354,7 +354,7 @@ writer 和 query 共用，键 `MANDT + TABNAME`（按 client 隔离）。
    - `S_DEVELOP`（runner 用）：`OBJNAME=ZAI_DYN`（v2 新值），`ACTVT=01`。
    - `S_TABU_DIS` 读写分开：writer `ACTVT=02`、query `ACTVT=03`，按目标表 `DICBERCLS`。
 4. **BAL 审计**：SLG0 建日志对象 `ZDYN` + 子对象 `TOOL`（手工步骤）；SLG2 定期清理 job。未建时优雅降级。
-5. **LOG-POINT**：SAAB 建检查点组 `ZDYN_CONTROL` + 激活变式（默认 OFF）。
+5. **LOG-POINT**：检查点组 `ZDYN_CONTROL`（SAAB 手工建或 `CL_AAB_OBJECT_FACTORY` API；**必须先于代码导入存在**——LOG-POINT 编译期依赖）。默认 OFF，按需经 API 激活（见「审计与留痕」）。
 6. **专用 RFC 服务用户**：最小授权集 `S_RFC` + `S_TABU_DIS`（02/03 按需）；runner 仅 dev client 附加 `S_DEVELOP`。
 7. **client 选择**：`ZFM_DYN_ABAP_RUN` 建议只在开发/测试 client 启用。
 
@@ -370,7 +370,7 @@ writer 和 query 共用，键 `MANDT + TABNAME`（按 client 隔离）。
 | 6 | query 不查 S_TABU_LIN（行级授权） | **保留**（文档说明） |
 | 7 | 值到字段无类型级校验（NUMC/DATS 静默垃圾值） | **保留**（JSON Schema 提示调用方） |
 | 8 | 临时池不清理、无执行超时 | **保留** |
-| 9 | 审计 LOG-POINT 载荷待 SAAB 手工项启用 | 阶段 8 部署清单 |
+| 9 | 审计 LOG-POINT 载荷需启用 | **已收口**（检查点组已建、语句已启用，默认 OFF，API 按需开） |
 | 10 | 大报文内存占用约原文两倍 | **缓解**：10MB 字节上限（535） |
 | ~~11~~ | ~~POOL/CLUSTER 可写~~ | **v2 已修**：504 仅 TRANSP |
 | ~~12~~ | ~~跨 client 写入~~ | **v2 已修**：536 硬拒绝 |

@@ -133,6 +133,8 @@ CLASS zcl_dyn_abap_run IMPLEMENTATION.
           lv_prog TYPE progname,
           lv_out  TYPE string.
     CLEAR: es_result, ev_prog, ev_out.
+    " 入口完整载荷留痕（检查点组 ZDYN_CONTROL，SAAB/API 按需开；默认 OFF = 无操作）
+    LOG-POINT ID zdyn_control SUBKEY 'RUN' FIELDS iv_runmode iv_source.
 
     " 模式归一（大小写不敏感；非法值 -> 712）
     DATA(lv_mode) = to_upper( iv_runmode ).
@@ -355,3 +357,4 @@ CLASS zcl_dyn_abap_run IMPLEMENTATION.
                                  CHANGING  cs_result = cs_result ).
   ENDMETHOD.
 ENDCLASS.
+
