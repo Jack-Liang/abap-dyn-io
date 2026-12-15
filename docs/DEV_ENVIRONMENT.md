@@ -50,6 +50,12 @@ a4h（ABAP Platform 816，dev client）
 
 **阶段 8+ 增量入库补齐（2026-12-15 完整性检查）**：部署自检 `ZFM_DYN_CHECK`（RFC，无入参，EXPORTING es_result/ev_data，薄壳调 `ZCL_DYN_CHECK=>run_full`）当时系统侧已建、git 只回吐了类 + MSAG 811——FM 源、fugr.xml FUNCTION 条目、SUSH 三件漏库，违反"阶段收尾 diff=0"。本次按既有三 FM 的桥序列化形态补齐（签名自 `run_full` 反推；**下次同步时须以桥 serialize 输出为准逐文件 diff 确认**，有出入以系统为准再对齐）。纪律入册：**新增 FM 与其配套类同批 serialize 回吐**，收尾按 README 对象清单逐项对数，防止"类入库、壳漏库"。
 
+**在线仓库 pull 通道与幽灵 FM 事故（2026-12-15 实测）**：
+- 桥的 `pull`/`import_files` 不填 abapGit deserialize 的 `checks-transport`（报 "No transport request was supplied"）——**用 runner 直调 abapGit API 等价 GUI Pull**：`zcl_abapgit_repo_srv=>get_instance( )->get( <repo key，见 repo_list> )` → `refresh( )`（在 zif_abapgit_repo 基接口上，online 子接口没有）→ `deserialize_checks( )` → 填 `checks-transport-transport` + overwrite/warning_package/data_loss/delete_tabl_with_data 四个决策表全 `c_yes` → `deserialize( is_checks = ... )`；
+- **fugr.xml 的 `<FUNCTIONS>` 段是函数集事实源**：pull 按 XML 重整函数组——XML 缺 FM 条目会把系统现役 FM 从函数库删掉（本次 WRITE/QUERY 被删，func create 重建恢复）。FM 增删必须走"func create → 桥 serialize → fugr.xml 对齐 → commit"闭环，禁止只建系统不进 git；
+- func create 激活失败会留**幽灵 TFDIR 行（FMODE 空）+ 孤儿包含（LZxx$nn/Uxx）**：后续 func create 报 "A FUNCTION already exists"、abapGit 激活被拖炸、整组主程序 SAPL 崩（runner 全灭）。恢复阶梯（本次走通）：runner 直删 TFDIR 残行 → abapGit 导入若仍炸 → `RS_FUNCTION_DELETE` 清幽灵 → `RS_DELETE_PROGRAM` 删孤儿包含（CUA `$` 包含的参数名是 PROGRAM/SUPPRESS_POPUP，不是 PROGNAME/SUPPRESS_POPUPS）→ 终极：gateway DELETE fugr 后从 git 全量重导入。**runner 挂了时的修复通道 = 网关 `/api/abap/run`**（$TMP 类包装，独立于 ZAI_DYN，`out->write` 出输出）；
+- CLAS 经 ADT create 建（不落测试包含注册、序列化出空壳 XML）后**主包含 PUT 可能静默不落**（written:false / replace 报成功但 GET 不变）——唯一可靠通道 = git 全三元组经 abapGit 导入；`.clas.xml` 头必须带 `<WITH_UNIT_TESTS>X</WITH_UNIT_TESTS>`（存根序列化头缺它 → 测试包含不注册 → aUnit 静默少测）。
+
 **CLAS 导入完整性纪律（2026-12-15 实测）**：导入 CLAS 必须带**全三元组**（`.clas.abap` + `.clas.testclasses.abap` + `.clas.xml`）——缺测试类的残缺导入会让 abapGit 删掉测试 include 且不清 `WITH_UNIT_TESTS` 元数据，留下 "Missing include ...CCAU" 的坏包含结构（ATC P1），`force_regen` 也修不回来，唯一修复 = 按锁所属请求删除后全三元组重建。
 
 **CLAS 重导混合态陷阱（2026-12-15 评审收口实测）**：用导入器**重导已存在的 CLAS**（本次 4 个写策略瘦身版）时，SEO 方法大纲残留旧方法——主源码变成"新 execute + 旧 bind_table 声明/实现 + 游离 `protected section.`"的混合态，且**能编译激活、aUnit 照样全绿**（execute 已是新逻辑），只会在 abapGit diff 里现形（LOCAL 胖 REMOTE 瘦）。修复：网关 `PUT /api/objects/class/{n}/source` 全量源码重写主 include（LOCK→PUT→UNLOCK→activate 一气呵成，带锁所属请求号），大纲随源码重解析归净；不必删建。**纪律：导入后不能只看导入器 OK——必须 `GET source` 回读比对行数/关键词**（本次回读发现 75 行 ≠ 本地 54 行才现形）。
