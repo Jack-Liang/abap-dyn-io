@@ -155,7 +155,16 @@ CLASS zcl_dyn_meta_ddic IMPLEMENTATION.
     IF is_numeric_type( iv_datatype ) = abap_true.
       lv_val = iv_value.
       CONDENSE lv_val.
-      ev_literal = lv_val.
+      " 816 实测：动态 SQL 的裸数值不接受小数点（"." is not valid here，
+      " 解析器在点处断句）——DEC/CURR/QUAN/FLTP 走字符串字面量由数据库
+      " 转换；整数型仍裸写
+      CASE iv_datatype.
+        WHEN 'DEC' OR 'CURR' OR 'QUAN' OR 'FLTP' OR 'DF16_DEC' OR 'DF34_DEC'.
+          REPLACE ALL OCCURRENCES OF '''' IN lv_val WITH ''''''.
+          ev_literal = |'{ lv_val }'|.
+        WHEN OTHERS.
+          ev_literal = lv_val.
+      ENDCASE.
       RETURN.
     ENDIF.
     " 白名单外（RAW/LRAW/STRG/RSTR/DECF 等）一律拒绝，禁止进动态语句

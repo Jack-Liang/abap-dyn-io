@@ -11,6 +11,8 @@ CLASS zcl_dyn_patch DEFINITION
 *   SET 值一律经 META 的 build_literal（转义红线），字段型别自 RTTI
 *   组件型别映射（字面量构造只需 字符/数值/白名单外 三分类，CURR/QUAN
 *   等 p 型统一按 DEC 裸写，语义等价）；WHERE 经 META 的 build_key_where。
+*   主键字段从 SET 中排除（键列不可 SET，只进 WHERE）——a4h 冒烟实测
+*   把 MANDT 放进 SET 会触发动态 SQL 语义错误（528）。
 *   目标行不存在（UPDATE ... WHERE 未命中，sy-subrc=4）-> 行错误 524
 *   进收集器，其余行照写（是否有错全回滚由编排器决定）。
 *   META 经构造函数注入（测试用 META 替身）。
@@ -25,6 +27,7 @@ CLASS zcl_dyn_patch DEFINITION
     METHODS build_set_clause
       IMPORTING iv_table  TYPE tabname
                 it_pairs  TYPE zif_dyn_row_source=>tt_pairs
+                it_key    TYPE zif_dyn_table_meta=>tt_key_fields
                 io_struct TYPE REF TO cl_abap_structdescr
       EXPORTING ev_error  TYPE string
                 et_set    TYPE string_table.
@@ -94,6 +97,7 @@ CLASS zcl_dyn_patch IMPLEMENTATION.
       ENDIF.
       build_set_clause( EXPORTING iv_table  = iv_table
                                   it_pairs  = <ls_row>-pairs
+                                  it_key    = it_key
                                   io_struct = io_struct
                         IMPORTING ev_error  = lv_err
                                   et_set    = lt_set ).
@@ -135,6 +139,11 @@ CLASS zcl_dyn_patch IMPLEMENTATION.
     CLEAR: ev_error, et_set.
     " 本地计数器：sy-tabix 会被行内的方法调用冲掉，不能用于"是否首项"
     LOOP AT it_pairs ASSIGNING FIELD-SYMBOL(<ls_pair>).
+      " 主键字段不可 UPDATE SET（动态 SQL 语义错误）——键值只进 WHERE
+      READ TABLE it_key WITH KEY fieldname = <ls_pair>-name TRANSPORTING NO FIELDS.
+      IF sy-subrc = 0.
+        CONTINUE.
+      ENDIF.
       lv_idx = lv_idx + 1.
       datatype_from_struct( EXPORTING io_struct   = io_struct
                                       iv_table     = iv_table

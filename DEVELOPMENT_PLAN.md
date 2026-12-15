@@ -141,11 +141,13 @@ ZFM_DYN_ABAP_RUN ─────► ZCL_DYN_ABAP_RUN（只需 AUTHORITY + AUDIT�
 
 ### 阶段 8：系统验证（1d，需 a4h）
 
-- [ ] abapGit 拉取激活；按 client 播种 `ZDYN_TAB_RULES`（含 `QUERY_MAX_ROW`，SM30 维护）
-- [ ] STAUTHTRACE 实测 `S_RFC`；SAAB 开载荷留痕跑一轮验证 LOG-POINT 落日志；SLG1 验证 BAL 审计与 log_id
-- [ ] 三个 FM 冒烟：dryrun 写、P 模式改单字段（含目标行不存在进 ET_ERRORS）、query 通配/黑名单/授权拒绝、runner 三态
-- [ ] 中文消息抽查（T100 翻译齐）
-- DoD：冒烟清单全过；风险清单（README）复核更新
+- [x] 播种 `ZDYN_TAB_RULES`（2026-12-15，dev client）：abap/run 直写替代 SE16N（等价），4 行——SFLIGHT 写+查、SBOOK 查+QUERY_MAX_ROW=5、`PA*` 通配、PA0008 deny
+- [x] 三 FM 冒烟矩阵（2026-12-15，RFC 全链路）：writer dryrun → 531；**P 模式直写含键字段报文 → 534 + SET 只含非键列 + 自恢复校验（PRICE 430↔422.94）**；`[]` → 530、模式非法 → 501、非白名单 → 505、异 client → 536、**P 缺行 → 524 进 ET_ERRORS（deep 参数明细回流验证）**；query 全量/子集/WHERE/NO_DATA → 611、**QUERY_MAX_ROW 收口**（SBOOK count≤5）、通配放行（PA0001 过规则层→601 表不存在）、deny → 608；runner 三态 706/708/711
+- [x] 中文消息抽查：T100 SPRSL='1' 共 67 行全齐，新号段 535-540/609-612/711-712 逐一确认
+- [x] 冒烟抓到并修复 **PATCH 键字段入 SET 的设计缺口**（v1 全行 UPDATE 无此约束，v2 SET 直写键列非法 → 动态 SQL 解析错 528；修复 = build_set_clause 排除 it_key 字段 + 单测 set_clause_skips_key_fields）与 **小数点裸字面量非法**（build_value_literal：DEC/CURR/QUAN/FLTP 改字符串字面量由数据库转换，整数仍裸写）
+- [x] 修 README：EV_DATA 的 DATS 实际输出为 ISO（'YYYY-MM-DD'，/ui2/cl_json），IV_WHERE 仍用内部格式——Schema 附录同步修正
+- [ ] **GUI 手工项（待用户执行）**：SLG0 建 `ZDYN`/`TOOL`（BAL 审计落 SLG1 + log_id 实测）；SAAB 建 `ZDYN_CONTROL` + 激活变式（启用后补 LOG-POINT 语句）；STAUTHTRACE 实测 S_RFC；SUIM 复核规则表授权组
+- DoD：自动化冒烟矩阵全过 ✓（错误路径 + 成功路径 + 行级收集回流 + 中文翻译齐）；GUI 手工项待执行后补验 SLG1/STAUTHTRACE
 
 ## 4. 测试矩阵
 

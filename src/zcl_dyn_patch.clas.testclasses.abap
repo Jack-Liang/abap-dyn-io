@@ -48,8 +48,10 @@ CLASS lcl_meta_stub IMPLEMENTATION.
         lv = iv_value.
         REPLACE ALL OCCURRENCES OF '''' IN lv WITH ''''''.
         rv_literal = |'{ lv }'|.
-      WHEN 'INT4' OR 'INT1' OR 'INT2' OR 'INT8' OR 'DEC'.
+      WHEN 'INT4' OR 'INT1' OR 'INT2' OR 'INT8'.
         rv_literal = iv_value.
+      WHEN 'DEC' OR 'CURR' OR 'QUAN'.
+        rv_literal = |'{ iv_value }'|.
       WHEN OTHERS.
         ev_error = 'stub: unsupported type'.
     ENDCASE.
@@ -71,6 +73,7 @@ CLASS ltcl_patch_build DEFINITION FINAL
     METHODS set_clause_empty_is_set_null FOR TESTING.
     METHODS set_clause_multi_comma FOR TESTING.
     METHODS set_clause_missing_field FOR TESTING.
+    METHODS set_clause_skips_key_fields FOR TESTING.
     METHODS set_clause_unsupported FOR TESTING.
     METHODS where_from_converted_row FOR TESTING.
 ENDCLASS.
@@ -101,6 +104,7 @@ CLASS ltcl_patch_build IMPLEMENTATION.
     DATA lt_set TYPE string_table.
     lo_cut->build_set_clause( EXPORTING iv_table  = '-'
                                         it_pairs  = lt_pairs
+                                        it_key    = VALUE #( )
                                         io_struct = get_struct( )
                               IMPORTING ev_error  = lv_err
                                         et_set    = lt_set ).
@@ -119,6 +123,7 @@ CLASS ltcl_patch_build IMPLEMENTATION.
     DATA lt_set TYPE string_table.
     lo_cut->build_set_clause( EXPORTING iv_table  = '-'
                                         it_pairs  = lt_pairs
+                                        it_key    = VALUE #( )
                                         io_struct = get_struct( )
                               IMPORTING ev_error  = lv_err
                                         et_set    = lt_set ).
@@ -138,6 +143,7 @@ CLASS ltcl_patch_build IMPLEMENTATION.
     DATA lt_set TYPE string_table.
     lo_cut->build_set_clause( EXPORTING iv_table  = '-'
                                         it_pairs  = lt_pairs
+                                        it_key    = VALUE #( )
                                         io_struct = get_struct( )
                               IMPORTING ev_error  = lv_err
                                         et_set    = lt_set ).
@@ -145,6 +151,28 @@ CLASS ltcl_patch_build IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( exp = 2 act = lines( lt_set ) ).
     cl_abap_unit_assert=>assert_equals( exp = 'F_CHAR = ''a''' act = lt_set[ 1 ] ).
     cl_abap_unit_assert=>assert_equals( exp = ', F_INT = 42' act = lt_set[ 2 ] ).
+  ENDMETHOD.
+
+  METHOD set_clause_skips_key_fields.
+    " 键字段不可 UPDATE SET：P 报文里给的键字段只进 WHERE，不出现在 SET
+    DATA lo_cut TYPE REF TO zcl_dyn_patch.
+    lo_cut = NEW zcl_dyn_patch( io_meta = get_stub( ) ).
+    DATA lt_pairs TYPE zif_dyn_row_source=>tt_pairs.
+    INSERT VALUE #( name = 'MANDT' value = '001' ) INTO TABLE lt_pairs.
+    INSERT VALUE #( name = 'F_CHAR' value = 'x' ) INTO TABLE lt_pairs.
+    DATA lt_key TYPE zif_dyn_table_meta=>tt_key_fields.
+    APPEND VALUE #( fieldname = 'MANDT' datatype = 'CLNT' ) TO lt_key.
+    DATA lv_err TYPE string.
+    DATA lt_set TYPE string_table.
+    lo_cut->build_set_clause( EXPORTING iv_table  = '-'
+                                        it_pairs  = lt_pairs
+                                        it_key    = lt_key
+                                        io_struct = get_struct( )
+                              IMPORTING ev_error  = lv_err
+                                        et_set    = lt_set ).
+    cl_abap_unit_assert=>assert_initial( lv_err ).
+    cl_abap_unit_assert=>assert_equals( exp = 1 act = lines( lt_set ) ).
+    cl_abap_unit_assert=>assert_equals( exp = 'F_CHAR = ''x''' act = lt_set[ 1 ] ).
   ENDMETHOD.
 
   METHOD set_clause_missing_field.
@@ -157,6 +185,7 @@ CLASS ltcl_patch_build IMPLEMENTATION.
     DATA lt_set TYPE string_table.
     lo_cut->build_set_clause( EXPORTING iv_table  = '-'
                                         it_pairs  = lt_pairs
+                                        it_key    = VALUE #( )
                                         io_struct = get_struct( )
                               IMPORTING ev_error  = lv_err
                                         et_set    = lt_set ).
@@ -177,6 +206,7 @@ CLASS ltcl_patch_build IMPLEMENTATION.
     DATA lt_set TYPE string_table.
     lo_cut->build_set_clause( EXPORTING iv_table  = '-'
                                         it_pairs  = lt_pairs
+                                        it_key    = VALUE #( )
                                         io_struct = lo_struct
                               IMPORTING ev_error  = lv_err
                                         et_set    = lt_set ).

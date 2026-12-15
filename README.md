@@ -365,7 +365,7 @@ print(result["EV_OUT"], result["EV_PROG"], result["ES_RESULT"]["MSG_NO"])   # su
 }
 ```
 
-行对象的键 = 所选字段名大写原样；值的 JSON 型别随 DDIC：`i/INT4` → number，`CHAR/NUMC/DATS/TIMS` → string（`DATS`='YYYYMMDD'、`TIMS`='HHMMSS' 内部格式），`DEC/CURR/QUAN` → number，字符串原样（含换行）。精确型别以 `ET_FIELDS` 为准。失败时 `EV_DATA` 为空，错误在 `ES_RESULT`。
+行对象的键 = 所选字段名大写原样；值的 JSON 型别随 DDIC（`/ui2/cl_json` 序列化）：`i/INT4` → number，`DATS` → `'YYYY-MM-DD'`（ISO，a4h 实测）、`TIMS` → `'HH:MM:SS'`，`CHAR/NUMC` → string，`DEC/CURR/QUAN` → number，字符串原样（含换行）。注意：`IV_WHERE` 里的 DATS/TIMS 比较值仍要用**内部格式**（`FLDATE = '20161115'`）。精确型别以 `ET_FIELDS` 为准。失败时 `EV_DATA` 为空，错误在 `ES_RESULT`。
 
 ## 开发约定
 
