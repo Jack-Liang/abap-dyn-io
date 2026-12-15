@@ -39,6 +39,23 @@ CLASS zcl_dyn_message DEFINITION
                 iv_detail      TYPE clike OPTIONAL
       RETURNING VALUE(rv_text) TYPE string.
 
+*   信封失败侧统一出口（评审 2026-12-15 P3：三个编排器的 fail/fail_text
+*   收敛到此处，ZDYN_S_RESULT 失败形态只有这一处定义）：
+*   fill_error = 渲染 T100 并填信封（success=空 + msg_no + message）；
+*   fill_text  = 文本型错误（msg_no='000'，解析器原话等无号文本）
+    CLASS-METHODS fill_error
+      IMPORTING iv_no          TYPE symsgno
+                iv_v1          TYPE any OPTIONAL
+                iv_v2          TYPE any OPTIONAL
+                iv_v3          TYPE any OPTIONAL
+                iv_v4          TYPE any OPTIONAL
+                iv_detail      TYPE clike OPTIONAL
+      CHANGING  cs_result      TYPE zdyn_s_result.
+
+    CLASS-METHODS fill_text
+      IMPORTING iv_message     TYPE string
+      CHANGING  cs_result      TYPE zdyn_s_result.
+
   PRIVATE SECTION.
     CONSTANTS c_msgid TYPE symsgid VALUE 'ZDYN_MSG'.
 
@@ -92,5 +109,21 @@ CLASS zcl_dyn_message IMPLEMENTATION.
     rv_text = render( iv_type = 'S' iv_no = iv_no
                       iv_v1 = iv_v1 iv_v2 = iv_v2 iv_v3 = iv_v3 iv_v4 = iv_v4
                       iv_detail = iv_detail ).
+  ENDMETHOD.
+
+
+  METHOD fill_error.
+    cs_result-success = abap_false.
+    cs_result-msg_no  = iv_no.
+    cs_result-message = error( iv_no = iv_no
+                               iv_v1 = iv_v1 iv_v2 = iv_v2 iv_v3 = iv_v3 iv_v4 = iv_v4
+                               iv_detail = iv_detail ).
+  ENDMETHOD.
+
+
+  METHOD fill_text.
+    cs_result-success = abap_false.
+    cs_result-msg_no  = '000'.
+    cs_result-message = iv_message.
   ENDMETHOD.
 ENDCLASS.

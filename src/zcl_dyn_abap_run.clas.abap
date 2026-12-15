@@ -343,12 +343,12 @@ CLASS zcl_dyn_abap_run IMPLEMENTATION.
 
 
   METHOD fail.
-    cs_result-success = abap_false.
-    cs_result-msg_no = iv_no.
-    cs_result-message = zcl_dyn_message=>error( iv_no = iv_no
-                                                iv_v1 = iv_v1
-                                                iv_v2 = iv_v2
-                                                iv_v3 = iv_v3
-                                                iv_detail = iv_detail ).
+    " 信封失败形态唯一事实源在 ZCL_DYN_MESSAGE（评审 2026-12-15 P3）
+    zcl_dyn_message=>fill_error( EXPORTING iv_no     = iv_no
+                                           iv_v1     = iv_v1
+                                           iv_v2     = iv_v2
+                                           iv_v3     = iv_v3
+                                           iv_detail = iv_detail
+                                 CHANGING  cs_result = cs_result ).
   ENDMETHOD.
 ENDCLASS.

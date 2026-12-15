@@ -7,6 +7,8 @@ CLASS ltcl_dyn_message DEFINITION FINAL
     METHODS placeholders_in_order FOR TESTING.
     METHODS detail_appended_in_full FOR TESTING.
     METHODS every_t100_number_resolves FOR TESTING.
+    METHODS fill_envelope_error FOR TESTING.
+    METHODS fill_envelope_text FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_dyn_message IMPLEMENTATION.
@@ -79,5 +81,30 @@ CLASS ltcl_dyn_message IMPLEMENTATION.
       cl_abap_unit_assert=>assert_false( xsdbool( lv_text CP 'OK: *' ) ).
       cl_abap_unit_assert=>assert_not_initial( lv_text ).
     ENDLOOP.
+  ENDMETHOD.
+
+  METHOD fill_envelope_error.
+    " 信封失败侧统一出口：success=空 + msg_no + 渲染文本（编排器
+    " fail 的唯一事实源，评审 2026-12-15 P3）
+    " 号用 503（T100 带 1 个占位符）：500 无占位符，WITH 会吃 SLIN 0601
+    DATA ls_result TYPE zdyn_s_result.
+    zcl_dyn_message=>fill_error( EXPORTING iv_no    = zif_dyn_msg_no=>c_no_table_missing
+                                           iv_v1    = 'T1'
+                                 CHANGING  cs_result = ls_result ).
+    cl_abap_unit_assert=>assert_initial( ls_result-success ).
+    cl_abap_unit_assert=>assert_equals( exp = zif_dyn_msg_no=>c_no_table_missing act = ls_result-msg_no ).
+    DATA lv_msg TYPE string.
+    MESSAGE ID 'ZDYN_MSG' TYPE 'E' NUMBER '503' WITH 'T1' INTO lv_msg.
+    cl_abap_unit_assert=>assert_equals( exp = lv_msg act = ls_result-message ).
+  ENDMETHOD.
+
+  METHOD fill_envelope_text.
+    " 文本型错误：msg_no='000'，原话直填
+    DATA ls_result TYPE zdyn_s_result.
+    zcl_dyn_message=>fill_text( EXPORTING iv_message = 'parser said no'
+                                CHANGING  cs_result  = ls_result ).
+    cl_abap_unit_assert=>assert_initial( ls_result-success ).
+    cl_abap_unit_assert=>assert_equals( exp = '000' act = ls_result-msg_no ).
+    cl_abap_unit_assert=>assert_equals( exp = 'parser said no' act = ls_result-message ).
   ENDMETHOD.
 ENDCLASS.

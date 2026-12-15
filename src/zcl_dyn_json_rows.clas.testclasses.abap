@@ -22,6 +22,7 @@ CLASS ltcl_dyn_json_rows DEFINITION FINAL
     METHODS duplicate_field FOR TESTING.
     METHODS empty_key FOR TESTING.
     METHODS no_rows FOR TESTING.
+    METHODS reentrant_parse_clean FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_dyn_json_rows IMPLEMENTATION.
@@ -164,5 +165,27 @@ CLASS ltcl_dyn_json_rows IMPLEMENTATION.
     DATA(rs) = NEW zcl_dyn_json_rows( )->zif_dyn_row_source~parse( `[]` ).
     cl_abap_unit_assert=>assert_initial( rs-error ).
     cl_abap_unit_assert=>assert_initial( rs-rows ).
+  ENDMETHOD.
+
+  METHOD reentrant_parse_clean.
+    " 回归（评审 2026-12-15 P1）：同实例连续 parse 不得携带前轮状态——
+    " 成功接成功不叠行，失败接成功不带残留行
+    DATA(lo_src) = NEW zcl_dyn_json_rows( ).
+    DATA(rs1) = lo_src->zif_dyn_row_source~parse( `[{"A":1}]` ).
+    cl_abap_unit_assert=>assert_initial( rs1-error ).
+    cl_abap_unit_assert=>assert_equals( exp = 1 act = lines( rs1-rows ) ).
+
+    DATA(rs2) = lo_src->zif_dyn_row_source~parse( `[{"B":2}]` ).
+    cl_abap_unit_assert=>assert_initial( rs2-error ).
+    cl_abap_unit_assert=>assert_equals( exp = 1 act = lines( rs2-rows ) ).
+    cl_abap_unit_assert=>assert_equals( exp = '2' act = rs2-rows[ 1 ]-pairs[ name = 'B' ]-value ).
+
+    DATA(rs3) = lo_src->zif_dyn_row_source~parse( `[{"C":1},2]` ).
+    cl_abap_unit_assert=>assert_not_initial( rs3-error ).
+
+    DATA(rs4) = lo_src->zif_dyn_row_source~parse( `[{"D":4}]` ).
+    cl_abap_unit_assert=>assert_initial( rs4-error ).
+    cl_abap_unit_assert=>assert_equals( exp = 1 act = lines( rs4-rows ) ).
+    cl_abap_unit_assert=>assert_equals( exp = '4' act = rs4-rows[ 1 ]-pairs[ name = 'D' ]-value ).
   ENDMETHOD.
 ENDCLASS.

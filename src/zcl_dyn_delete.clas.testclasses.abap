@@ -3,13 +3,12 @@ CLASS ltcl_delete_rows DEFINITION FINAL
   DURATION SHORT
   RISK LEVEL HARMLESS.
   PRIVATE SECTION.
-    " 本地结构（无 DDIC）：与 INSERT 测试同形；DELETE 的行转换与
-    " INSERT 共享同一 build_rows 形态，这里只冒烟装配与收集
+    " 行转换矩阵已共享到 ZCL_DYN_ROW_BINDER 的测试类（评审 2026-12-15
+    " P2）；这里只冒烟 execute 的收集短路路径（有错全不写，SQL 不执行）
     DATA mo_struct TYPE REF TO cl_abap_structdescr.
 
     METHODS get_struct RETURNING VALUE(ro_struct) TYPE REF TO cl_abap_structdescr.
-    METHODS rows_converted FOR TESTING.
-    METHODS error_collected FOR TESTING.
+    METHODS errors_block_sql FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_delete_rows IMPLEMENTATION.
@@ -24,44 +23,25 @@ CLASS ltcl_delete_rows IMPLEMENTATION.
     ro_struct = mo_struct.
   ENDMETHOD.
 
-  METHOD rows_converted.
-    FIELD-SYMBOLS:                     <lt_tab> TYPE STANDARD TABLE.
-    DATA lo_cut TYPE REF TO zcl_dyn_delete.
-    lo_cut = NEW #( ).
-    DATA lt_rows TYPE zif_dyn_row_source=>tt_rows.
-    APPEND VALUE #( pairs = VALUE #( ( name = 'F_CHAR' value = 'a' )
-                                     ( name = 'F_INT'  value = '7' ) ) ) TO lt_rows.
-    DATA lt_err TYPE zdyn_t_row_error.
-    DATA lr_tab TYPE REF TO data.
-    lo_cut->build_rows( EXPORTING iv_table      = '-'
-                                  it_rows       = lt_rows
-                                  io_struct     = get_struct( )
-                        IMPORTING et_row_errors = lt_err
-                                  er_table      = lr_tab ).
-    cl_abap_unit_assert=>assert_initial( lt_err ).
-    ASSIGN lr_tab->* TO <lt_tab>.
-    cl_abap_unit_assert=>assert_equals( exp = 1 act = lines( <lt_tab> ) ).
-  ENDMETHOD.
-
-  METHOD error_collected.
-    FIELD-SYMBOLS:                     <lt_tab> TYPE STANDARD TABLE.
-    " 不存在的字段 -> 行错误 518，坏行不进表（D8 有错全不写）
+  METHOD errors_block_sql.
+    " 不存在字段 -> 行错误 518 全量收集，execute 在 SQL 之前短路（D8）
     DATA lo_cut TYPE REF TO zcl_dyn_delete.
     lo_cut = NEW #( ).
     DATA lt_rows TYPE zif_dyn_row_source=>tt_rows.
     APPEND VALUE #( pairs = VALUE #( ( name = 'NOPE' value = 'x' ) ) ) TO lt_rows.
     DATA lt_err TYPE zdyn_t_row_error.
-    DATA lr_tab TYPE REF TO data.
-    lo_cut->build_rows( EXPORTING iv_table      = 'ZTEST'
-                                  it_rows       = lt_rows
-                                  io_struct     = get_struct( )
-                        IMPORTING et_row_errors = lt_err
-                                  er_table      = lr_tab ).
+    DATA lv_err TYPE string.
+    lo_cut->zif_dyn_write_mode~execute(
+        EXPORTING iv_table  = 'ZTEST'
+                  it_rows   = lt_rows
+                  io_struct = get_struct( )
+                  it_key    = VALUE #( )
+        IMPORTING ev_error      = lv_err
+                  et_row_errors = lt_err ).
     cl_abap_unit_assert=>assert_equals( exp = 1 act = lines( lt_err ) ).
     cl_abap_unit_assert=>assert_equals( exp = zif_dyn_msg_no=>c_no_field_unknown
                                         act = lt_err[ 1 ]-msg_no ).
-    ASSIGN lr_tab->* TO <lt_tab>.
-    cl_abap_unit_assert=>assert_initial( <lt_tab> ).
+    cl_abap_unit_assert=>assert_initial( lv_err ).
   ENDMETHOD.
 
 ENDCLASS.

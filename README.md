@@ -35,8 +35,9 @@ SAP 侧命名与仓库对齐：包 `ZABAP-DYN-IO`、函数组 `ZAI_DYN`（S_RFC 
 | `ZCL_DYN_TABLE_WRITE` | CLAS | 写编排器（入参校验→准入→解析→全量校验→策略→提交决策） |
 | `ZCL_DYN_TABLE_QUERY` | CLAS | 查询编排器（六步流水 + 609 授权 + QUERY_MAX_ROW + 稳定排序） |
 | `ZCL_DYN_ABAP_RUN` | CLAS | 内存执行编排器（wrap/limit/syntax/generate/execute 步骤化） |
-| `ZCL_DYN_INSERT/_UPDATE/_DELETE/_MODIFY/_PATCH` | CLAS | 5 个写策略（CASE 工厂创建，PATCH 走 SET 直写） |
-| `ZCL_DYN_JSON_ROWS` | CLAS | `IV_DATA` 的 JSON 解析（实现 `ZIF_DYN_ROW_SOURCE`） |
+| `ZCL_DYN_INSERT/_UPDATE/_DELETE/_MODIFY/_PATCH` | CLAS | 5 个写策略（CASE 工厂创建，PATCH 走 SET 直写；行装配共享 `ZCL_DYN_ROW_BINDER`） |
+| `ZCL_DYN_ROW_BINDER` | CLAS | 行集合→行/内表共享装配（ASSIGN+转换+MANDT 兜底+518/519 收集，静态工具类） |
+| `ZCL_DYN_JSON_ROWS` | CLAS | `IV_DATA` 的 JSON 解析（实现 `ZIF_DYN_ROW_SOURCE`，parse 可重入） |
 | `ZCL_DYN_META_DDIC` | CLAS | DD02L/DD03L/RTTI 封装 + `build_key_where`/`build_literal`（转义红线） |
 | `ZCL_DYN_RULE_DB` | CLAS | `ZDYN_TAB_RULES` 读取 + 匹配（CP 通配/deny 优先/自引用排除） |
 | `ZCL_DYN_AUTH_SAP` | CLAS | S_TABU_DIS 02/03 + S_DEVELOP |
@@ -62,13 +63,18 @@ ZFM_DYN_TABLE_WRITE ──► ZCL_DYN_TABLE_WRITE ─┬─ ZIF_DYN_ROW_SOURCE  
                                              ├─ ZIF_DYN_AUTHORITY   ◄══ ZCL_DYN_AUTH_SAP
                                              ├─ ZIF_DYN_AUDIT       ◄══ ZCL_DYN_AUDIT_BAL
                                              └─ CASE ─► ZCL_DYN_INSERT/_UPDATE/_DELETE/_MODIFY/_PATCH
-                                                        （实现 ZIF_DYN_WRITE_MODE）
+                                                        （实现 ZIF_DYN_WRITE_MODE，行装配共用
+                                                        ZCL_DYN_ROW_BINDER）
 ZFM_DYN_TABLE_QUERY ──► ZCL_DYN_TABLE_QUERY（六步：准入→授权→结构→列解析→SELECT→JSON）
 ZFM_DYN_ABAP_RUN   ──► ZCL_DYN_ABAP_RUN（wrap→limit→syntax→generate→execute）
 
-共用：ZIF_DYN_MSG_NO（号段常量）、ZCL_DYN_MESSAGE（无前缀渲染）、ZDYN_S_RESULT、
-      BAL 审计（常开）+ ACID ZDYN_CONTROL LOG-POINT（SAAB 按需开）
+共用：ZIF_DYN_MSG_NO（号段常量）、ZCL_DYN_MESSAGE（无前缀渲染 + 信封失败出口）、
+      ZCL_DYN_ROW_BINDER（行装配）、BAL 审计（常开）+ ACID ZDYN_CONTROL LOG-POINT（SAAB 按需开）
 ```
+
+![abap-dyn-io v2 架构总览](docs/architecture/zdyn-tool-architecture.png)
+
+> 图源文件：[docs/architecture/zdyn-tool-architecture.excalidraw](docs/architecture/zdyn-tool-architecture.excalidraw)（可在 Excalidraw 中继续编辑）
 
 ## 快速开始
 
@@ -386,6 +392,7 @@ README.md                                      本文件
 DEVELOPMENT_PLAN.md                            v2 开发计划（唯一执行基线）
 DEV_ENVIRONMENT.md                             开发环境与同步工作流
 .github/workflows/abaplint.yml                 GitHub Actions abaplint CI
+docs/architecture/                            架构图（zdyn-tool-architecture.excalidraw / .png）
 src/
   package.devc.xml                             包描述
   zai_dyn.fugr.xml                             函数组 + 三个 FM 签名（v2，REMOTE_CALL=R）
@@ -401,6 +408,7 @@ src/
   zcl_dyn_table_query.clas.*                   查询编排器
   zcl_dyn_abap_run.clas.*                      内存执行编排器
   zcl_dyn_insert/_update/_delete/_modify/_patch.clas.*   写策略 ×5
+  zcl_dyn_row_binder.clas.*                    行集合→行/内表共享装配（策略 ×5 共用）
   zcl_dyn_json_rows.clas.*                     IV_DATA 解析（实现 ZIF_DYN_ROW_SOURCE）
   zcl_dyn_meta_ddic.clas.*                     DDIC 元数据 + 动态字面量构造（转义红线）
   zcl_dyn_rule_db.clas.*                       规则表读取与匹配

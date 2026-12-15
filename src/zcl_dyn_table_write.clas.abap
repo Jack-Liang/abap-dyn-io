@@ -29,6 +29,9 @@ CLASS zcl_dyn_table_write DEFINITION
     CONSTANTS c_max_bytes TYPE i VALUE 10000000.
     " MAX_ROW=0 时的默认行数上限
     CONSTANTS c_default_max_row TYPE i VALUE 10000.
+    " 合法写模式字母表（评审 2026-12-15 P3：与 create_strategy 的 CASE 单源，
+    " 加新模式只改这里 + CASE 各一行；策略未绑定兜底见 write 步骤 7）
+    CONSTANTS c_valid_modes TYPE c LENGTH 5 VALUE 'MIUDP'.
 
     CLASS-METHODS create
       IMPORTING io_row_source      TYPE REF TO zif_dyn_row_source OPTIONAL
@@ -148,7 +151,7 @@ CLASS zcl_dyn_table_write IMPLEMENTATION.
       fail( EXPORTING iv_no = zif_dyn_msg_no=>c_no_table_empty CHANGING cs_result = es_result ).
       RETURN.
     ENDIF.
-    IF strlen( lv_mode ) <> 1 OR lv_mode NA 'MIUDP'.
+    IF lv_mode NA c_valid_modes.
       fail( EXPORTING iv_no = zif_dyn_msg_no=>c_no_mode_invalid iv_v1 = lv_mode CHANGING cs_result = es_result ).
       RETURN.
     ENDIF.
@@ -258,6 +261,11 @@ CLASS zcl_dyn_table_write IMPLEMENTATION.
       RETURN.
     ENDIF.
     lo_strat = create_strategy( lv_mode ).
+    IF lo_strat IS NOT BOUND.
+      " 防御：字母表与 CASE 失配时绝不带未绑定引用调 execute（501）
+      fail( EXPORTING iv_no = zif_dyn_msg_no=>c_no_mode_invalid iv_v1 = lv_mode CHANGING cs_result = es_result ).
+      RETURN.
+    ENDIF.
     lv_subrc = lo_strat->execute( EXPORTING iv_table      = lv_table
                                             it_rows       = lt_rows
                                             io_struct     = lo_struct
@@ -351,18 +359,17 @@ CLASS zcl_dyn_table_write IMPLEMENTATION.
 
 
   METHOD fail.
-    cs_result-success = abap_false.
-    cs_result-msg_no = iv_no.
-    cs_result-message = zcl_dyn_message=>error( iv_no = iv_no
-                                                iv_v1 = iv_v1
-                                                iv_v2 = iv_v2
-                                                iv_v3 = iv_v3 ).
+    " 信封失败形态唯一事实源在 ZCL_DYN_MESSAGE（评审 2026-12-15 P3）
+    zcl_dyn_message=>fill_error( EXPORTING iv_no     = iv_no
+                                           iv_v1     = iv_v1
+                                           iv_v2     = iv_v2
+                                           iv_v3     = iv_v3
+                                 CHANGING  cs_result = cs_result ).
   ENDMETHOD.
 
 
   METHOD fail_text.
-    cs_result-success = abap_false.
-    cs_result-msg_no = '000'.
-    cs_result-message = iv_message.
+    zcl_dyn_message=>fill_text( EXPORTING iv_message = iv_message
+                                CHANGING  cs_result  = cs_result ).
   ENDMETHOD.
 ENDCLASS.

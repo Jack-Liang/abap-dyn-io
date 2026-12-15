@@ -74,6 +74,9 @@ CLASS zcl_dyn_table_query DEFINITION
                 io_auth  TYPE REF TO zif_dyn_authority OPTIONAL
                 io_audit TYPE REF TO zif_dyn_audit OPTIONAL.
 
+    " 列解析只解析不渲染（先例：RULE_SOURCE/AUTHORITY——文本由编排器
+    " 经 fail 渲染）：602 带字段名+表名（ev_v1/ev_v2），603 带异常文本
+    " （ev_v1）
     METHODS resolve_fields
       IMPORTING io_struct      TYPE REF TO cl_abap_structdescr
                 iv_table       TYPE tabname
@@ -82,7 +85,8 @@ CLASS zcl_dyn_table_query DEFINITION
                 eo_struct      TYPE REF TO cl_abap_structdescr
                 et_cols        TYPE tt_names
                 ev_no          TYPE symsgno
-                ev_error       TYPE string.
+                ev_v1          TYPE string
+                ev_v2          TYPE string.
 
     METHODS fill_meta
       IMPORTING io_struct       TYPE REF TO cl_abap_structdescr
@@ -162,6 +166,8 @@ CLASS zcl_dyn_table_query IMPLEMENTATION.
           lv_table TYPE tabname,
           lv_up    TYPE i,
           lv_skip  TYPE i,
+          lv_v1    TYPE string,
+          lv_v2    TYPE string,
           lv_authgrp TYPE dd02l-authclass.
     FIELD-SYMBOLS <lt_tab> TYPE STANDARD TABLE.
     CLEAR: es_result, ev_data, et_fields.
@@ -221,12 +227,11 @@ CLASS zcl_dyn_table_query IMPLEMENTATION.
                               eo_struct     = lo_line
                               et_cols       = lt_cols
                               ev_no         = lv_no
-                              ev_error      = lv_err ).
-    IF lv_err IS NOT INITIAL.
-      " resolve_fields 的文本已按号渲染（602/603），信封直接承载
-      es_result-success = abap_false.
-      es_result-msg_no = lv_no.
-      es_result-message = lv_err.
+                              ev_v1         = lv_v1
+                              ev_v2         = lv_v2 ).
+    IF lv_no <> '000'.
+      " 渲染统一在 fail（602 带字段/表名；603 带异常文本）
+      fail( EXPORTING iv_no = lv_no iv_v1 = lv_v1 iv_v2 = lv_v2 CHANGING cs_result = es_result ).
       RETURN.
     ENDIF.
 
@@ -306,7 +311,7 @@ CLASS zcl_dyn_table_query IMPLEMENTATION.
 
 
   METHOD resolve_fields.
-    CLEAR: et_names, eo_struct, et_cols, ev_no, ev_error.
+    CLEAR: et_names, eo_struct, et_cols, ev_no, ev_v1, ev_v2.
     eo_struct = io_struct.
 
     DATA lt_comps TYPE cl_abap_structdescr=>component_table.
@@ -331,7 +336,8 @@ CLASS zcl_dyn_table_query IMPLEMENTATION.
         " et_names 正被遍历，不可清自身；只清产物并报错返回
         CLEAR: eo_struct, et_cols.
         ev_no = zif_dyn_msg_no=>c_no_q_field_unknown.
-        ev_error = zcl_dyn_message=>error( iv_no = ev_no iv_v1 = lv_field iv_v2 = iv_table ).
+        ev_v1 = lv_field.
+        ev_v2 = iv_table.
         RETURN.
       ENDIF.
       APPEND <comp> TO lt_comps.
@@ -341,7 +347,7 @@ CLASS zcl_dyn_table_query IMPLEMENTATION.
       CATCH cx_root INTO DATA(lx).
         CLEAR: eo_struct, et_cols.
         ev_no = zif_dyn_msg_no=>c_no_q_subset_failed.
-        ev_error = zcl_dyn_message=>error( iv_no = ev_no iv_v1 = lx->get_text( ) ).
+        ev_v1 = lx->get_text( ).
     ENDTRY.
   ENDMETHOD.
 
@@ -461,11 +467,11 @@ CLASS zcl_dyn_table_query IMPLEMENTATION.
 
 
   METHOD fail.
-    cs_result-success = abap_false.
-    cs_result-msg_no = iv_no.
-    cs_result-message = zcl_dyn_message=>error( iv_no = iv_no
-                                                iv_v1 = iv_v1
-                                                iv_v2 = iv_v2
-                                                iv_detail = iv_detail ).
+    " 信封失败形态唯一事实源在 ZCL_DYN_MESSAGE（评审 2026-12-15 P3）
+    zcl_dyn_message=>fill_error( EXPORTING iv_no     = iv_no
+                                           iv_v1     = iv_v1
+                                           iv_v2     = iv_v2
+                                           iv_detail = iv_detail
+                                 CHANGING  cs_result = cs_result ).
   ENDMETHOD.
 ENDCLASS.

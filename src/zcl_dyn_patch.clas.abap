@@ -16,6 +16,8 @@ CLASS zcl_dyn_patch DEFINITION
 *   目标行不存在（UPDATE ... WHERE 未命中，sy-subrc=4）-> 行错误 524
 *   进收集器，其余行照写（是否有错全回滚由编排器决定）。
 *   META 经构造函数注入（测试用 META 替身）。
+*   行装配（字段绑定/转换/MANDT 兜底）共享在 ZCL_DYN_ROW_BINDER
+*   （评审 2026-12-15 P2），本类只保留 SET/WHERE 构造与逐行 UPDATE。
 *   不做 COMMIT / ROLLBACK —— 事务决策在编排器。
 *----------------------------------------------------------------------*
     INTERFACES zif_dyn_write_mode.
@@ -47,14 +49,6 @@ CLASS zcl_dyn_patch DEFINITION
                 iv_name      TYPE fieldname
       EXPORTING ev_error     TYPE string
                 ev_datatype  TYPE dd03l-datatype.
-
-    METHODS build_line
-      IMPORTING is_row       TYPE zif_dyn_row_source=>ty_row
-                io_struct    TYPE REF TO cl_abap_structdescr
-                iv_table     TYPE tabname
-                iv_row_no    TYPE i
-      EXPORTING ev_row_error TYPE zdyn_s_row_error
-                er_line      TYPE REF TO data.
 ENDCLASS.
 
 
@@ -77,12 +71,12 @@ CLASS zcl_dyn_patch IMPLEMENTATION.
     LOOP AT it_rows ASSIGNING FIELD-SYMBOL(<ls_row>).
       DATA(lv_row_no) = sy-tabix.
       CLEAR: lv_err, lv_where, lt_set, ls_rerr.
-      build_line( EXPORTING is_row       = <ls_row>
-                            io_struct    = io_struct
-                            iv_table     = iv_table
-                            iv_row_no    = lv_row_no
-                  IMPORTING ev_row_error = ls_rerr
-                            er_line      = lr_line ).
+      zcl_dyn_row_binder=>bind_row( EXPORTING is_row       = <ls_row>
+                                              io_struct    = io_struct
+                                              iv_table     = iv_table
+                                              iv_row_no    = lv_row_no
+                                    IMPORTING ev_row_error = ls_rerr
+                                              er_line      = lr_line ).
       IF ls_rerr IS NOT INITIAL.
         APPEND ls_rerr TO et_row_errors.
         CONTINUE.
@@ -214,52 +208,5 @@ CLASS zcl_dyn_patch IMPLEMENTATION.
         " g/x/y 等直传：build_literal 白名单外 -> 539 拒绝
         ev_datatype = ls_comp-type->type_kind.
     ENDCASE.
-  ENDMETHOD.
-
-
-  METHOD build_line.
-    DATA lx_err TYPE REF TO cx_root.
-    FIELD-SYMBOLS: <ls_line>  TYPE any,
-                   <lv_field> TYPE any,
-                   <ls_pair>  TYPE zif_dyn_row_source=>ty_pair.
-    CLEAR ev_row_error.
-    CREATE DATA er_line TYPE HANDLE io_struct.
-    ASSIGN er_line->* TO <ls_line>.
-    IF sy-subrc <> 0.
-      ev_row_error = VALUE #( row    = iv_row_no
-                              msg_no = zif_dyn_msg_no=>c_no_bind_failed
-                              message = zcl_dyn_message=>error( iv_no = zif_dyn_msg_no=>c_no_bind_failed
-                                                                iv_v1 = iv_row_no
-                                                                iv_v2 = iv_table ) ).
-      RETURN.
-    ENDIF.
-    LOOP AT is_row-pairs ASSIGNING <ls_pair>.
-      ASSIGN COMPONENT <ls_pair>-name OF STRUCTURE <ls_line> TO <lv_field>.
-      IF sy-subrc <> 0.
-        ev_row_error = VALUE #( row    = iv_row_no
-                                msg_no = zif_dyn_msg_no=>c_no_field_unknown
-                                message = zcl_dyn_message=>error( iv_no = zif_dyn_msg_no=>c_no_field_unknown
-                                                                  iv_v1 = iv_row_no
-                                                                  iv_v2 = iv_table
-                                                                  iv_v3 = <ls_pair>-name ) ).
-        RETURN.
-      ENDIF.
-      TRY.
-          <lv_field> = <ls_pair>-value.
-        CATCH cx_root INTO lx_err.
-          ev_row_error = VALUE #( row    = iv_row_no
-                                  msg_no = zif_dyn_msg_no=>c_no_value_rejected
-                                  message = zcl_dyn_message=>error( iv_no = zif_dyn_msg_no=>c_no_value_rejected
-                                                                    iv_v1 = iv_row_no
-                                                                    iv_v2 = <ls_pair>-name
-                                                                    iv_v3 = <ls_pair>-value ) ).
-          RETURN.
-      ENDTRY.
-    ENDLOOP.
-*   MANDT 兜底：行结构含 MANDT 且行内未给时填 sy-mandt（WHERE 需要）
-    ASSIGN COMPONENT 'MANDT' OF STRUCTURE <ls_line> TO <lv_field>.
-    IF sy-subrc = 0 AND <lv_field> IS INITIAL.
-      <lv_field> = sy-mandt.
-    ENDIF.
   ENDMETHOD.
 ENDCLASS.
