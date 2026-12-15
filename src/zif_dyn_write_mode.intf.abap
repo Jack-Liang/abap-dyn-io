@@ -9,9 +9,14 @@ INTERFACE zif_dyn_write_mode
 *   （I/U/D/M）没传的字段按初始值落库；PATCH 只改行对象里给过的字段。
 *   只执行 SQL 与 subrc 解释，不做 COMMIT / ROLLBACK——事务决策在编排器
 *   （有错全量收集后短路，无错才提交，见 D8）。
+*   行级错误（字段不存在 518 / 转换失败 519 / PATCH 缺行 524 等）进
+*   et_row_errors（全量收集，不中断；文本经 ZCL_DYN_MESSAGE，号经
+*   zif_dyn_msg_no）。et_row_errors 非空时：批量策略不执行任何 SQL
+*   （有错全不写），PATCH 已尽力写的行由编排器决定回滚。
+*   ev_error 只承载无法定位到行的致命错误（行类型构造 529 等）。
 *   rv_subrc 语义沿用动态 SQL：0 = 全部处理；4 = 部分行未处理
-*   （INSERT = 重复键跳过 / UPDATE = 目标行不存在），编排器据此出 533。
-*   运行期错误不抛异常，放 ev_error（消息 527/528 号段）并返回。
+*   （UPDATE/DELETE = 目标行不存在；INSERT 因 ACCEPTING DUPLICATE
+*   KEYS 恒为 0），编排器据此出 533。
 *----------------------------------------------------------------------*
   METHODS execute
     IMPORTING iv_table        TYPE tabname
@@ -19,6 +24,7 @@ INTERFACE zif_dyn_write_mode
               io_struct       TYPE REF TO cl_abap_structdescr
               it_key          TYPE zif_dyn_table_meta=>tt_key_fields
     EXPORTING ev_error        TYPE string
+              et_row_errors   TYPE zdyn_t_row_error
     RETURNING VALUE(rv_subrc) TYPE i.
 
 ENDINTERFACE.

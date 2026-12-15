@@ -106,11 +106,12 @@ ZFM_DYN_ABAP_RUN ─────► ZCL_DYN_ABAP_RUN（只需 AUTHORITY + AUDIT�
 
 ### 阶段 4：写策略族（1.5d）
 
-- [ ] `ZCL_DYN_INSERT/_UPDATE/_DELETE/_MODIFY`：批量动态 SQL；各自固化 subrc=4 的语义解释（INSERT=重复键跳过 / UPDATE=目标行不存在）
-- [ ] `ZCL_DYN_PATCH`：**逐行 `UPDATE SET (传入字段) WHERE (主键)` 直写**——用 META 的 `build_key_where`+`build_literal`（转义红线）；行不存在 → 行错误进收集器；不再 SELECT 原行
-- [ ] 工厂：编排器内 CASE 创建策略对象（5 个固定模式，不做配置表）
-- [ ] 策略单测：每模式 SQL 语义、subrc 解释、P 的 SET/转义/缺行/置空
-- DoD：策略单测全绿；abaplint 通过
+- [x] 接口增补：`ZIF_DYN_WRITE_MODE.execute` 补 `et_row_errors`（ZDYN_T_ROW_ERROR）——冻结时未暴露的缺口：D8 行级错误收集需要行级明细流出策略，单 `ev_error` 不够；批量策略 et_row_errors 非空 = 不执行任何 SQL（有错全不写）
+- [x] `ZCL_DYN_INSERT/_UPDATE/_DELETE/_MODIFY`（2026-12-15）：批量动态 SQL（`build_rows` 公开可测）；subrc 语义固化——**INSERT 因 ACCEPTING DUPLICATE KEYS 恒为 0**（计划里"INSERT=重复键跳过"的 4-语义在 ACCEPTING 下不可达，已文档化）/ UPDATE、DELETE 4=目标行不存在 / MODIFY 恒 0
+- [x] `ZCL_DYN_PATCH`：逐行 `UPDATE (table) SET (令牌表) WHERE (字符串)` 直写——**动态 SET 必须括号形式**（`SET lt_set` 是真语法错误 "= expected"，abaplint 抓对、a4h 判决实验确认）；META 构造注入；字段型别自 RTTI 组件型别映射（`abap_component.type->type_kind` 解引用，abaplint 漏）；行不存在（WHERE 未命中）→ 行错误 524 进收集器，其余行照写；不再 SELECT 原行；`build_set_clause`/`build_row_where` 公开可测；**sy-tabix 会被行内方法调用冲掉**——首项判断用本地计数器
+- [x] 策略单测：META 替身 + 本地结构（`cl_abap_structdescr=>create`，零 DDIC）——转换/行错误收集（518/519）/MANDT 兜底/SET 转义与置空/多字段逗号拼接/WHERE 构造。**边界**：SQL 落库行为（subrc=4 的真表语义）不在单测（无真表），阶段 8 系统冒烟覆盖
+- [x] 工厂：随编排器落地（阶段 5，CASE 创建 5 个固定模式）
+- DoD：策略单测全绿 ✓（2026-12-15 a4h 包级 aUnit **86 tests / 0 alerts**，A4HK900212）；abaplint 0 issue / 78 文件 ✓；新增真语法教训：动态 SET 括号形式、get_components 解引用、string→C30 传参需 CONV（abaplint check_syntax 三例漏网，ADT syntax 复核兜底）
 
 ### 阶段 5：编排器（2.5d）
 
