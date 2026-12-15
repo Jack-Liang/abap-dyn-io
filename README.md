@@ -79,6 +79,7 @@ SAP 侧命名与仓库对齐：包 `ZABAP-DYN-IO`、函数组 `ZAI_DYN`（S_RFC 
 | `ZDYN_T_FIELDNAME` | TTYP | query 字段子集入参 |
 | `ZDYN_TAB_RULES` | TABL | 访问规则表（写白名单 + 查询白/黑名单 + MAX_ROW + QUERY_MAX_ROW），TOBJ 随包 |
 | `ZDYN_MSG` | MSAG | 消息类（主语言英文 + 中文翻译）：writer 500-540、query 600-612、runner 700-712 |
+| `ZDYN_CONTROL` | ACID | LOG-POINT 检查点组（随包，三编排器 LOG-POINT 编译期依赖；默认 OFF） |
 
 约定：**逻辑全部在类里，FM 只是薄壳**。FM 签名冻结，改行为请改类。
 
@@ -354,7 +355,7 @@ writer 和 query 共用，键 `MANDT + TABNAME`（按 client 隔离）。
    - `S_DEVELOP`（runner 用）：`OBJNAME=ZAI_DYN`（v2 新值），`ACTVT=01`。
    - `S_TABU_DIS` 读写分开：writer `ACTVT=02`、query `ACTVT=03`，按目标表 `DICBERCLS`。
 4. **BAL 审计**：SLG0 建日志对象 `ZDYN` + 子对象 `TOOL`（手工步骤）；SLG2 定期清理 job。未建时优雅降级。
-5. **LOG-POINT**：检查点组 `ZDYN_CONTROL`（SAAB 手工建或 `CL_AAB_OBJECT_FACTORY` API；**必须先于代码导入存在**——LOG-POINT 编译期依赖）。默认 OFF，按需经 API 激活（见「审计与留痕」）。
+5. **LOG-POINT**：检查点组 `ZDYN_CONTROL` 随包传输（`zdyn_control.acid.xml`，abapGit 含 ACID 序列化器；导入后组即存在、默认 OFF）。按需经 API 激活（见「审计与留痕」）。
 6. **专用 RFC 服务用户**：最小授权集 `S_RFC` + `S_TABU_DIS`（02/03 按需）；runner 仅 dev client 附加 `S_DEVELOP`。
 7. **client 选择**：`ZFM_DYN_ABAP_RUN` 建议只在开发/测试 client 启用。
 

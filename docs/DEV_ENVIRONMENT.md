@@ -91,7 +91,7 @@ a4h（ABAP Platform 816，dev client）
 | 事务码 | 内容 | 计划位置 | 状态 |
 |---|---|---|---|
 | SLG0 | 日志对象 `ZDYN` + 子对象 `TOOL` | 阶段 6 部署清单 | ✅ 2026-12-15 已建；BAL 审计端到端验证通过（见下） |
-| SAAB | 检查点组 `ZDYN_CONTROL`（LOG-POINT 默认 OFF）。**ACID 有类 API**（包 SAAB：`CL_AAB_OBJECT_FACTORY` 等 13 类；2026-12-15 修正 12-14 结论——"无 abapGit/ADT 通道" ≠ "无 API"） | 阶段 8 收尾 | ✅ 2026-12-15：组已建（默认 OFF）+ 三编排器 LOG-POINT 语句已启用 + API 开关手册（见下） |
+| SAAB | 检查点组 `ZDYN_CONTROL`（LOG-POINT 默认 OFF）。**ACID 有类 API**（包 SAAB：`CL_AAB_OBJECT_FACTORY` 等 13 类；2026-12-15 修正 12-14 结论——"无 abapGit/ADT 通道" ≠ "无 API"）；abapGit 亦有 ACID 序列化器（`zdyn_control.acid.xml` 随包） | 阶段 8 收尾 | ✅ 2026-12-15：组已建（默认 OFF）+ 三编排器 LOG-POINT 语句已启用 + API 开关手册（见下） |
 | STAUTHTRACE | `S_RFC` 实测（USOBX 挂 FM 名、校验用函数组名的确认） | 阶段 8 | ✅ 2026-12-15 程序化等价（RFC 会话内 AUTHORITY-CHECK + USOBX/USOBT 直查，见下） |
 | SUIM | 规则表授权组派生值复核 | 阶段 8 | ✅ 2026-12-15 程序化等价（AGR_1251 直查，见下） |
 | SE54 | `ZDYN_TAB_RULES` SM30 维护对话框生成（TOBJ 维护对象已随包传输；abapGit/OBJ_GENERATE 只登记维护对象，**不生成对话框**——`VIEW_MAINTENANCE_CALL` 的 GENERATE_MAINT_TOOL_IF_MISSING 为部署期备选） | 部署期 | ⬜ |
