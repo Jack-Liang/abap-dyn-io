@@ -46,7 +46,7 @@ a4h（ABAP Platform 816，dev client）
 - RFC 模块**全部参数必须 VALUE()**（含 EXPORTING 结构/表与 IMPORTING 表参数），否则激活 "only parameters with pass by value are allowed"；
 - 删除对象会把锁放进其所属请求（如 A4HK900186）→ 后续同对象写入必须传该请求号；`tabl` 删除要 `?transport=`（锁所属请求）；
 - RFC 调用冒烟：`/api/rfc` 直调新 FM，`struct_outputs` 字段规格必须对象数组（`[{"name":...}]`），不接受字符串数组；
-- 导出对齐用 `Z_SFA_BRIDGE` op=serialize（payload `{"type":"FUGR","name":"ZAI_DYN"}`），返回 `files[].{filename,data_b64}`，文件名已是 abapGit 形态，直接落盘 src/。
+- 导出对齐用 `Z_SFA_BRIDGE` op=serialize（payload `{"type":"FUGR","name":"ZAI_DYN"}`），返回 `files[].{filename,data_b64}`，文件名已是 abapGit 形态，直接落盘 src/。**SUSH 文件名陷阱**：SUSH 登记名 = FM 名补齐 30 字符 + `RF`（32 字符，文件名含一串空格）——两份文件名只差一个空格就会造成幽灵对象（2026-12-15 实例：13 空格版残留，abapGit 拉取会在系统凭空造 31 字符 SUSH）；对齐时以桥序列化输出为准逐文件比对。另：FM 删建会在系统自动生成 SUSH 记录，v1 遗留 ×2（`ZFM_ABAP_RUN_MEM`/`ZFM_DYN_TAB_QUERY`）未清、无影响。
 
 **CLAS 导入完整性纪律（2026-12-15 实测）**：导入 CLAS 必须带**全三元组**（`.clas.abap` + `.clas.testclasses.abap` + `.clas.xml`）——缺测试类的残缺导入会让 abapGit 删掉测试 include 且不清 `WITH_UNIT_TESTS` 元数据，留下 "Missing include ...CCAU" 的坏包含结构（ATC P1），`force_regen` 也修不回来，唯一修复 = 按锁所属请求删除后全三元组重建。
 
