@@ -221,6 +221,24 @@
     <T100>
      <SPRSL>E</SPRSL>
      <ARBGB>ZDYN_MSG</ARBGB>
+     <MSGNR>535</MSGNR>
+     <TEXT>IV_DATA exceeds byte limit of &amp;</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
+     <MSGNR>536</MSGNR>
+     <TEXT>Cross-client write rejected, row client &amp; expected &amp;</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
+     <MSGNR>537</MSGNR>
+     <TEXT>Writing rules table ZDYN_TAB_RULES via this tool is not allowed</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>600</MSGNR>
      <TEXT>Query table name must not be empty</TEXT>
     </T100>
@@ -271,6 +289,18 @@
      <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>608</MSGNR>
      <TEXT>Table &amp; hits query blacklist (ZDYN_TAB_RULES query_deny; blacklist wins)</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
+     <MSGNR>609</MSGNR>
+     <TEXT>Missing S_TABU_DIS 03 authorization for table &amp;</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
+     <MSGNR>610</MSGNR>
+     <TEXT>Querying rules table ZDYN_TAB_RULES is not allowed</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>
@@ -343,36 +373,6 @@
      <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>711</MSGNR>
      <TEXT>Executed &amp; line(s) in &amp;</TEXT>
-    </T100>
-    <T100>
-     <SPRSL>E</SPRSL>
-     <ARBGB>ZDYN_MSG</ARBGB>
-     <MSGNR>535</MSGNR>
-     <TEXT>IV_DATA exceeds byte limit of &amp;</TEXT>
-    </T100>
-    <T100>
-     <SPRSL>E</SPRSL>
-     <ARBGB>ZDYN_MSG</ARBGB>
-     <MSGNR>536</MSGNR>
-     <TEXT>Cross-client write rejected, row client &amp; expected &amp;</TEXT>
-    </T100>
-    <T100>
-     <SPRSL>E</SPRSL>
-     <ARBGB>ZDYN_MSG</ARBGB>
-     <MSGNR>537</MSGNR>
-     <TEXT>Writing rules table ZDYN_TAB_RULES via this tool is not allowed</TEXT>
-    </T100>
-    <T100>
-     <SPRSL>E</SPRSL>
-     <ARBGB>ZDYN_MSG</ARBGB>
-     <MSGNR>609</MSGNR>
-     <TEXT>Missing S_TABU_DIS 03 authorization for table &amp;</TEXT>
-    </T100>
-    <T100>
-     <SPRSL>E</SPRSL>
-     <ARBGB>ZDYN_MSG</ARBGB>
-     <MSGNR>610</MSGNR>
-     <TEXT>Querying rules table ZDYN_TAB_RULES is not allowed</TEXT>
     </T100>
    </T100>
    <I18N_LANGS>
@@ -563,6 +563,21 @@
     </item>
     <item>
      <SPRSL>1</SPRSL>
+     <MSGNR>535</MSGNR>
+     <TEXT>IV_DATA 超过字节上限 &amp;</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>536</MSGNR>
+     <TEXT>跨 client 写被拒绝（行 client &amp;，当前应为 &amp;）</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>537</MSGNR>
+     <TEXT>禁止通过本工具写规则表 ZDYN_TAB_RULES</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
      <MSGNR>600</MSGNR>
      <TEXT>查询表名不能为空</TEXT>
     </item>
@@ -605,6 +620,16 @@
      <SPRSL>1</SPRSL>
      <MSGNR>608</MSGNR>
      <TEXT>表 &amp; 命中查询黑名单（ZDYN_TAB_RULES query_deny，优先于白名单）</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>609</MSGNR>
+     <TEXT>缺少表 &amp; 的 S_TABU_DIS 03 授权</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>610</MSGNR>
+     <TEXT>禁止查询规则表 ZDYN_TAB_RULES</TEXT>
     </item>
     <item>
      <SPRSL>1</SPRSL>
@@ -665,31 +690,6 @@
      <SPRSL>1</SPRSL>
      <MSGNR>711</MSGNR>
      <TEXT>已执行 &amp; 行，程序 &amp;</TEXT>
-    </item>
-    <item>
-     <SPRSL>1</SPRSL>
-     <MSGNR>535</MSGNR>
-     <TEXT>IV_DATA 超过字节上限 &amp;</TEXT>
-    </item>
-    <item>
-     <SPRSL>1</SPRSL>
-     <MSGNR>536</MSGNR>
-     <TEXT>跨 client 写被拒绝（行 client &amp;，当前应为 &amp;）</TEXT>
-    </item>
-    <item>
-     <SPRSL>1</SPRSL>
-     <MSGNR>537</MSGNR>
-     <TEXT>禁止通过本工具写规则表 ZDYN_TAB_RULES</TEXT>
-    </item>
-    <item>
-     <SPRSL>1</SPRSL>
-     <MSGNR>609</MSGNR>
-     <TEXT>缺少表 &amp; 的 S_TABU_DIS 03 授权</TEXT>
-    </item>
-    <item>
-     <SPRSL>1</SPRSL>
-     <MSGNR>610</MSGNR>
-     <TEXT>禁止查询规则表 ZDYN_TAB_RULES</TEXT>
     </item>
    </T100_TEXTS>
   </asx:values>

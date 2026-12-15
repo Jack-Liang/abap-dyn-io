@@ -33,6 +33,7 @@
      <INTTYPE>g</INTTYPE>
      <INTLEN>000008</INTLEN>
      <DATATYPE>STRG</DATATYPE>
+     <MASK>  STRG</MASK>
      <DDTEXT>Message text</DDTEXT>
     </DD03P>
    </DD03P_TABLE>
