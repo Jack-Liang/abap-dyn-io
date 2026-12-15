@@ -6,7 +6,7 @@
     <NAME>ZFM_DYN_TABLE_QUERY</NAME>
     <TYPE>RF</TYPE>
     <DISPLAY_NAME>ZFM_DYN_TABLE_QUERY</DISPLAY_NAME>
-    <STEXT>Dynamic table query (whitelist/blacklist guard)</STEXT>
+    <STEXT>AI agent dynamic table query (whitelist + auth + JSON)</STEXT>
    </HEAD>
    <USOBX>
     <USOBX>
