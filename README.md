@@ -389,8 +389,8 @@ print(result["EV_OUT"], result["EV_PROG"], result["ES_RESULT"]["MSG_NO"])   # su
 .abapgit.xml                                   abapGit 配置（包 ZABAP-DYN-IO，/src/ + PREFIX）
 abaplint.json                                  abaplint 规则
 README.md                                      本文件
-DEVELOPMENT_PLAN.md                            v2 开发计划（唯一执行基线）
-DEV_ENVIRONMENT.md                             开发环境与同步工作流
+docs/DEVELOPMENT_PLAN.md                       v2 开发计划（唯一执行基线）
+docs/DEV_ENVIRONMENT.md                        开发环境与同步工作流
 .github/workflows/abaplint.yml                 GitHub Actions abaplint CI
 docs/architecture/                            架构图（zdyn-tool-architecture.excalidraw / .png）
 src/
