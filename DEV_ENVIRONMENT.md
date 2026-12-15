@@ -30,6 +30,11 @@ a4h（ABAP Platform 816，dev client）
 
 **MSAG XML 格式纪律（2026-12-14 血泪教训）**：abapGit 的 msag 格式 = `<T100A>`（类头）+ `<T100>` 容器内 **E 行（每行必须带 `<ARBGB>`）** + `<T100T>`（类描述）+ `<T100_TEXTS>` 容器内 `<item>` 行（翻译，无 ARBGB）。仓库旧文件行内缺 `<ARBGB>`，导入会产生 arbgb='' 的孤儿行（SELECT 查不到但污染表）——已重建 `zdyn_msg.msag.xml` 为规范格式。改 XML 后**每次导入都要重建 payload**（不要复用旧 base64）。
 
+**INTF 导入通道与 payload 路径纪律（2026-12-15 实测）**：
+- `Z_DYN_IMPORT_ABAPGIT` 导入 **INTF 在 a4h/816 必炸**：`SEO_INTERFACE_CREATE_COMPLETE` 内部传输登记链在内核抛 EU651 "Invalid parameter OBJECT/OBJECTCLASS"（全 LSEO* 家族 17.6 万行与相关类池均无此字面量，内核行为；abapGit 引擎与上游 main 同构无补丁；DDIC/CLAS/MSAG/TOBJ 不受影响）。INTF 改走网关 ADT 端点 `POST /api/objects/{type}/{name}/create`（body：`description` 必填 + `devclass` + `transport` + `source`，一次建壳、写源、激活，已验证 7/7）；
+- payload 的 `files[].path` 必须是 `/src/`（**带前导斜杠**）：传 `src/` 时文件不匹配 abapGit 起始文件夹，被静默过滤——表现为 `OK:true` + 空 LOG 的假成功（对象一个都没建）；
+- 网关 `/api/rfc` 的 `string_outputs` 值不接受 `null`（报 `MaxLen` 契约错），字符串/整型 EXPORT 统一走 `auto_outputs`。
+
 **已知缺口（待网关侧解决，当前已完全绕开）**：网关 `import/object`、`import/package`、`export/package` 的 devclass 校验只允许 `[A-Z0-9_$/]`，拒绝连字符包名（系统本身支持）。现走 `Z_DYN_IMPORT_ABAPGIT`（RFC 层无此校验）；导出快照用桥 `op=serialize`（同样无校验）。若用户愿意改网关 `validate_devclass` 正则（`src/export.rs`），两条通道可并存。
 
 **阶段 6 专项（FM 签名 v2，最高风险项）**：首选路径 = sap-for-agents 在系统内改名/删建 FM（`ZFM_DYN_TABLE_QUERY` / `ZFM_DYN_ABAP_RUN` + 全部签名变更）→ 立即在系统内做 RFC 调用冒烟 → abapGit 导出对齐本地 fugr XML → git 提交。**先系统后 git**，避免手编 XML 后才发现签名行为不符。

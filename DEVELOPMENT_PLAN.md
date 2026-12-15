@@ -84,14 +84,14 @@ ZFM_DYN_ABAP_RUN ─────► ZCL_DYN_ABAP_RUN（只需 AUTHORITY + AUDIT�
 
 ### 阶段 2：接口与常量层（0.5d）
 
-- [ ] `ZIF_DYN_MSG_NO`：500-534 / 600-610 / 700-711 号段常量（消灭字面量）
-- [ ] `ZIF_DYN_ROW_SOURCE`：`parse( iv_data )` + 行集合类型（ty_pair/ty_row/tt_rows 迁入）
-- [ ] `ZIF_DYN_TABLE_META`：`get_table_meta` / `get_key_fields` / `get_struct_descr` / `build_key_where`（含转义）/ `build_literal`（SET 值字面量）
-- [ ] `ZIF_DYN_RULE_SOURCE`：`get_write_rule` / `check_query_allowed`（白+黑+通配+自引用排除）/ `get_query_max`
-- [ ] `ZIF_DYN_AUTHORITY`：`check_tabu_write(authgrp)` / `check_tabu_read(authgrp)` / `check_s_develop( )`
-- [ ] `ZIF_DYN_AUDIT`：`log_call( tool, params_summary ) RETURNING log_id`
-- [ ] `ZIF_DYN_WRITE_MODE`：`execute( table, rows, meta, key ) RETURNING subrc/error`（行集合即"给定字段集"来源）
-- DoD：接口激活；每接口有最小 TDD 骨架测试
+- [x] `ZIF_DYN_MSG_NO`：500-537 / 600-610 / 700-711 号段常量（2026-12-15，61 条语义名 `c_no_*` / `c_no_q_*` / `c_no_r_*`，号段以 msag XML 为准）
+- [x] `ZIF_DYN_ROW_SOURCE`：`parse( iv_data )` + 行集合类型（ty_pair/tt_pairs/ty_row/tt_rows/ty_result 权威定义迁入接口；parse 由类方法改为实例方法，供注入）
+- [x] `ZIF_DYN_TABLE_META`：`get_table_meta` / `get_key_fields` / `get_struct_descr` / `build_key_where`（含转义）/ `build_literal`（SET 值字面量）；类型归口 `ty_table_meta` / `ty_key_fields` / `tt_key_fields`；可失败方法统一 `ev_error` 出口不抛异常
+- [x] `ZIF_DYN_RULE_SOURCE`：`get_write_rule`（交原始行，505-507 的过期/关停解释归编排器）/ `check_query_allowed`（白+黑+通配+自引用排除一步完成，拒绝时 `ev_no` = 607/608/610）/ `get_query_max`
+- [x] `ZIF_DYN_AUTHORITY`：`check_tabu_write(authgrp)` / `check_tabu_read(authgrp)` / `check_s_develop( )`；只答布尔，消息号（508/609/701）归编排器
+- [x] `ZIF_DYN_AUDIT`：`log_call( iv_tool, iv_params_summary ) RETURNING rv_log_id`（BAL 元数据通道；LOG-POINT 载荷不经本接口）
+- [x] `ZIF_DYN_WRITE_MODE`：`execute( table, rows, meta, key ) RETURNING subrc/error`；跨接口类型引用 `zif_dyn_row_source=>tt_rows` / `zif_dyn_table_meta=>tt_key_fields`；策略只执行 SQL 与 subrc 解释，不 COMMIT/ROLLBACK（事务决策在编排器）
+- DoD：接口激活 ✓（2026-12-15 a4h 7/7 active + RTTI describe 解析 OK，挂 A4HK900208）；"每接口有最小 TDD 骨架测试"**边界修正**：INTF 宿主不能含测试类，骨架测试随阶段 3 实现类落地（沿用阶段 1 的边界修正模式）；**通道修正**：INTF 经 `Z_DYN_IMPORT_ABAPGIT` 在 816 必炸（SEO 链传输登记内核 EU651 "Invalid parameter OBJECT/OBJECTCLASS"，见 DEV_ENVIRONMENT.md §2）→ INTF 改走网关 ADT `POST /api/objects/{type}/{name}/create` 端点，7/7 成功
 
 ### 阶段 3：基础实现层（1.5d）
 

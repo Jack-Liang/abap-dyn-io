@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_INTF" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <VSEOINTF>
+    <CLSNAME>ZIF_DYN_ROW_SOURCE</CLSNAME>
+    <LANGU>E</LANGU>
+    <DESCRIPT>Row source: JSON to row set parsing contract</DESCRIPT>
+    <STATE>1</STATE>
+    <CLSCCINCL>X</CLSCCINCL>
+    <FIXPT>X</FIXPT>
+    <UNICODE>X</UNICODE>
+   </VSEOINTF>
+  </asx:values>
+ </asx:abap>
+</abapGit>
