@@ -65,6 +65,7 @@ INTERFACE zif_dyn_msg_no
   CONSTANTS c_no_q_blacklisted        TYPE symsgno VALUE '608'.
   CONSTANTS c_no_q_tabu_read_missing  TYPE symsgno VALUE '609'.
   CONSTANTS c_no_q_rules_self_query   TYPE symsgno VALUE '610'.
+  CONSTANTS c_no_q_ok                 TYPE symsgno VALUE '611'.
 
 * runner：内存执行 700-711
   CONSTANTS c_no_r_source_empty       TYPE symsgno VALUE '700'.
@@ -79,5 +80,6 @@ INTERFACE zif_dyn_msg_no
   CONSTANTS c_no_r_pool_missing       TYPE symsgno VALUE '709'.
   CONSTANTS c_no_r_runtime_error      TYPE symsgno VALUE '710'.
   CONSTANTS c_no_r_executed           TYPE symsgno VALUE '711'.
+  CONSTANTS c_no_r_runmode_invalid    TYPE symsgno VALUE '712'.
 
 ENDINTERFACE.

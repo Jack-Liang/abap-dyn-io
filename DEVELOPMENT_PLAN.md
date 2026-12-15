@@ -115,11 +115,11 @@ ZFM_DYN_ABAP_RUN ─────► ZCL_DYN_ABAP_RUN（只需 AUTHORITY + AUDIT�
 
 ### 阶段 5：编排器（2.5d）
 
-- [ ] `ZCL_DYN_TABLE_WRITE`（FINAL）：`create( )` 工厂（可选参数注入，缺省=生产实现）；流程 = 入参校验（500-502/535/536/仅 TRANSP）→ 准入（规则+授权）→ 解析 → **全量校验+转换（错误收集，不中断）** → 有错短路返回 `ET_ERRORS` → 策略执行 → commit/rollback 决策；入口 LOG-POINT；返回 `ZDYN_S_RESULT`
-- [ ] `ZCL_DYN_TABLE_QUERY`（FINAL）：六步流水保留，换注入；加授权检查（609）；`QUERY_MAX_ROW` 上限；列子集 ORDER BY = 主键列+所选列（分页稳定）；错误走信封（废 ERROR-JSON）；入口 LOG-POINT
-- [ ] `ZCL_DYN_ABAP_RUN`（FINAL）：授权走接口（OBJNAME 改 `ZAI_DYN`）；步骤方法化（wrap/limit/syntax/generate/execute）；`IV_RUNMODE` RUN/GEN/CHK；入口 LOG-POINT
-- [ ] 编排器单测：writer 全量错误收集、字节上限、MANDT、dryrun；query 白/黑名单（通配、deny 优先、清空=关闸、自引用）、分页排序；runner 三态
-- DoD：单测全绿且**零环境依赖**（无真表）；abaplint 通过
+- [x] `ZCL_DYN_TABLE_WRITE`（FINAL，2026-12-15）：`create( )` 五依赖可选注入（缺省=生产实现）；流程 = 入参校验（500/501/502/535 字节上限 10MB）→ 准入（503/504 仅 TRANSP/505-507/537/508）→ BAL 审计 → 解析 → 行级全量校验（536 异 client/520 键空，收集不中断）→ 有错短路 `et_errors` → 策略工厂 CASE → 错误合并 → commit/rollback 决策；信封 `ZDYN_S_RESULT`（msg_no='000' = 文本型错误，原话在 message）
+- [x] `ZCL_DYN_TABLE_QUERY`（FINAL）：六步流水保留换注入；规则准入（607/608/610）+ **609 S_TABU_DIS 03**；`QUERY_MAX_ROW` 收口（compute_limit 只降不升，公开可测）；列子集 ORDER BY = 主键列+所选列去重保序（D9，build_order_by 公开可测）；错误走信封（废 ERROR-JSON）；成功消息 611；`is_ddic_type( )` 守卫（NO_DDIC_TYPE 经典异常 CATCH 不住，a4h 实测）
+- [x] `ZCL_DYN_ABAP_RUN`（FINAL）：授权走接口（OBJNAME=ZAI_DYN）；步骤方法化（normalize/check_wrapper/wrap/syntax_check/generate/execute_pool）；`IV_RUNMODE` RUN/GEN/CHK（非法值 712 显式拒绝，v1 静默回落已纠正）；新消息 712
+- [x] 编排器单测：writer 15 用例（全路径失败信封 + 536/520 收集 + dryrun 531 + 审计调用）、query 10 用例（白/黑名单/自引用/609/602/NO_DATA/排序/上限）、runner 11 用例（三态全流程 + 710 运行期异常 + ev_out 保留部分值 + 行号换算）
+- DoD：单测全绿且零环境依赖 ✓（2026-12-15 a4h 包级 aUnit **123 tests / 0 alerts**，A4HK900214）；abaplint 0 issue / 87 文件 ✓。**边界记录**：① 入口 LOG-POINT 语句延后——ACID 无 API，编译期依赖 SAAB 手工项 ZDYN_CONTROL（阶段 6 部署清单），BAL 审计先行；② writer 策略执行后的 SQL 成功路径（533/534/COMMIT）不在单测（无真表），阶段 8 系统冒烟覆盖；③ query 的 SELECT/JSON 落库行为同上；④ 新真语法教训：方法参数不接受 `TYPE c LENGTH n` 直写（类内局部类型）、RETURNING 不得混入非表达式调用、参数必须按关键字分组、`lines()` 不收 string（strlen）——abaplint/ADT syntax 双通道复核
 
 ### 阶段 6：RFC 层接线（1d）
 

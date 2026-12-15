@@ -323,6 +323,12 @@
     <T100>
      <SPRSL>E</SPRSL>
      <ARBGB>ZDYN_MSG</ARBGB>
+     <MSGNR>611</MSGNR>
+     <TEXT>Query executed, &amp; row(s)</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>700</MSGNR>
      <TEXT>IV_SOURCE is empty</TEXT>
     </T100>
@@ -391,6 +397,12 @@
      <ARBGB>ZDYN_MSG</ARBGB>
      <MSGNR>711</MSGNR>
      <TEXT>Executed &amp; line(s) in &amp;</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
+     <MSGNR>712</MSGNR>
+     <TEXT>Invalid IV_RUNMODE &amp;, expected RUN/GEN/CHK</TEXT>
     </T100>
    </T100>
    <I18N_LANGS>
@@ -666,6 +678,11 @@
     </item>
     <item>
      <SPRSL>1</SPRSL>
+     <MSGNR>611</MSGNR>
+     <TEXT>查询完成，&amp; 行</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
      <MSGNR>700</MSGNR>
      <TEXT>IV_SOURCE 不能为空</TEXT>
     </item>
@@ -723,6 +740,11 @@
      <SPRSL>1</SPRSL>
      <MSGNR>711</MSGNR>
      <TEXT>已执行 &amp; 行，程序 &amp;</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>712</MSGNR>
+     <TEXT>IV_RUNMODE &amp; 非法，应为 RUN/GEN/CHK</TEXT>
     </item>
    </T100_TEXTS>
   </asx:values>
