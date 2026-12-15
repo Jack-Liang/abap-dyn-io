@@ -113,7 +113,7 @@ CLASS zcl_dyn_check IMPLEMENTATION.
         LOOP AT lt_names INTO lv_n.
           lv_cp = |{ lv_n WIDTH = 30 PAD = '=' }| && |CP|.
           SELECT COUNT(*) FROM reposrc
-            WHERE prog_name = @lv_cp AND r3state = 'A'
+            WHERE progname = @lv_cp AND r3state = 'A'
             INTO @lv_cnt.
           IF lv_cnt = 0.
             lv_bad = lv_bad + 1.

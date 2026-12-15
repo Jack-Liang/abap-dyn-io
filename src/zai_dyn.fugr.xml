@@ -74,7 +74,7 @@
     <item>
      <FUNCNAME>ZFM_DYN_CHECK</FUNCNAME>
      <REMOTE_CALL>R</REMOTE_CALL>
-     <SHORT_TEXT>deployment self-check, 8-item report (envelope + JSON)</SHORT_TEXT>
+     <SHORT_TEXT>Deployment check (v2): post-import self-check (report in EV_DATA)</SHORT_TEXT>
      <EXPORT>
       <RSEXP>
        <PARAMETER>ES_RESULT</PARAMETER>
@@ -99,7 +99,7 @@
     <item>
      <FUNCNAME>ZFM_DYN_TABLE_QUERY</FUNCNAME>
      <REMOTE_CALL>R</REMOTE_CALL>
-     <SHORT_TEXT>AI agent dynamic table query (whitelist + auth + JSON)</SHORT_TEXT>
+     <SHORT_TEXT>Dynamic table query (whitelist + envelope)</SHORT_TEXT>
      <IMPORT>
       <RSIMP>
        <PARAMETER>IV_TABLE</PARAMETER>
@@ -190,7 +190,7 @@
     <item>
      <FUNCNAME>ZFM_DYN_TABLE_WRITE</FUNCNAME>
      <REMOTE_CALL>R</REMOTE_CALL>
-     <SHORT_TEXT>AI agent dynamic table writer (whitelist + auth check)</SHORT_TEXT>
+     <SHORT_TEXT>Dynamic table write (whitelist + full error collection)</SHORT_TEXT>
      <IMPORT>
       <RSIMP>
        <PARAMETER>IV_TABLE</PARAMETER>
