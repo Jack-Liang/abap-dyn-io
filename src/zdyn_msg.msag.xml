@@ -410,6 +410,12 @@
      <MSGNR>712</MSGNR>
      <TEXT>Invalid IV_RUNMODE &amp;, expected RUN/GEN/CHK</TEXT>
     </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZDYN_MSG</ARBGB>
+     <MSGNR>811</MSGNR>
+     <TEXT>Deployment check completed, &amp; item(s)</TEXT>
+    </T100>
    </T100>
    <I18N_LANGS>
     <LANGU>1</LANGU>
@@ -756,6 +762,11 @@
      <SPRSL>1</SPRSL>
      <MSGNR>712</MSGNR>
      <TEXT>IV_RUNMODE &amp; 非法，应为 RUN/GEN/CHK</TEXT>
+    </item>
+    <item>
+     <SPRSL>1</SPRSL>
+     <MSGNR>811</MSGNR>
+     <TEXT>部署自检完成，共 &amp; 项</TEXT>
     </item>
    </T100_TEXTS>
   </asx:values>

@@ -3,11 +3,12 @@ INTERFACE zif_dyn_msg_no
 
 *----------------------------------------------------------------------*
 * 消息类 ZDYN_MSG 的号段常量：消灭代码里的 iv_no = NNN 字面量。
-*   号段约定：百位段按工具分（5 写 / 6 查 / 7 跑），'000' = 无号文本
-*   错误，538-540 为三入口共用号（审计/字面量/键绑定）：
-*     writer 500-537（+共用 538-540）/ query 600-612 / runner 700-712
+*   号段约定：百位段按工具分（5 写 / 6 查 / 7 跑 / 8 自检），'000' =
+*   无号文本错误，538-540 为三入口共用号（审计/字面量/键绑定）：
+*     writer 500-537（+共用 538-540）/ query 600-612 / runner 700-712 /
+*     check 800-812（仅成功号 811——自检不产生错误号，结果在报告行内）
 *   段内按流程顺延：准入 → 解析/预检 → 执行兜底 → 成功态 → 上限红线。
-*   531-534 / 611 / 706 / 708 / 711 为成功态号。
+*   531-534 / 611 / 706 / 708 / 711 / 811 为成功态号。
 * 号段含义以 zdyn_msg.msag.xml（T100）为准；改号、加号要对 XML 和
 * 这里两边一起改，改完跑 ZCL_DYN_MESSAGE 的单测（遍历 T100 全号）。
 *----------------------------------------------------------------------*
@@ -86,5 +87,8 @@ INTERFACE zif_dyn_msg_no
   CONSTANTS c_no_r_runtime_error      TYPE symsgno VALUE '710'.
   CONSTANTS c_no_r_executed           TYPE symsgno VALUE '711'.
   CONSTANTS c_no_r_runmode_invalid    TYPE symsgno VALUE '712'.
+
+* check：部署自检 800-812（预留段，段内顺延）
+  CONSTANTS c_no_c_ok                 TYPE symsgno VALUE '811'.
 
 ENDINTERFACE.
