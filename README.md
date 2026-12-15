@@ -232,7 +232,7 @@ writer 和 query 共用，键 `MANDT + TABNAME`（按 client 隔离）。
 ## 审计与留痕（双通道）
 
 1. **BAL（元数据，常开）**：编排器入口 `log_call` → SLG1 可查（对象 `ZDYN`/子对象 `TOOL`，extnumber=调用摘要，消息 538），`LOG_ID`（BALOGNR）经信封回传关联。SLG0 未建时优雅降级（log_id 空，不阻断业务）。
-2. **LOG-POINT（完整载荷，SAAB 按需开）**：检查点组 `ZDYN_CONTROL`（WRITE_REQ/QUERY_REQ/RUN_REQ），SAAB 建激活变式后记录完整载荷；**LOG-POINT 语句在 ACID 建好后启用**（编译期依赖检查点组存在）。
+2. **LOG-POINT（完整载荷，SAAB 按需开）**：检查点组 `ZDYN_CONTROL`（一个组，三个入口用 `SUBKEY 'WRITE'/'QUERY'/'RUN'` 区分），SAAB 建激活变式后记录完整载荷；**LOG-POINT 语句在 ACID 建好后启用**（编译期依赖检查点组存在）。
 
 ## 部署清单（v2）
 

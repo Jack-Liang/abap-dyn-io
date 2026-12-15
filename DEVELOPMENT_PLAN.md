@@ -146,7 +146,8 @@ ZFM_DYN_ABAP_RUN ─────► ZCL_DYN_ABAP_RUN（只需 AUTHORITY + AUDIT�
 - [x] 中文消息抽查：T100 SPRSL='1' 共 67 行全齐，新号段 535-540/609-612/711-712 逐一确认
 - [x] 冒烟抓到并修复 **PATCH 键字段入 SET 的设计缺口**（v1 全行 UPDATE 无此约束，v2 SET 直写键列非法 → 动态 SQL 解析错 528；修复 = build_set_clause 排除 it_key 字段 + 单测 set_clause_skips_key_fields）与 **小数点裸字面量非法**（build_value_literal：DEC/CURR/QUAN/FLTP 改字符串字面量由数据库转换，整数仍裸写）
 - [x] 修 README：EV_DATA 的 DATS 实际输出为 ISO（'YYYY-MM-DD'，/ui2/cl_json），IV_WHERE 仍用内部格式——Schema 附录同步修正
-- [ ] **GUI 手工项（待用户执行）**：SLG0 建 `ZDYN`/`TOOL`（BAL 审计落 SLG1 + log_id 实测）；SAAB 建 `ZDYN_CONTROL` + 激活变式（启用后补 LOG-POINT 语句）；STAUTHTRACE 实测 S_RFC；SUIM 复核规则表授权组
+- [x] **BAL 审计端到端验证**（2026-12-15，SLG0 用户已建）：FM 调用 → 信封 `LOG_ID`（BALOGNR）回传 ✓ → BALHDR 头（ZDYN/TOOL + 调用摘要）✓ → 消息按 LOG_HANDLE 压缩落 **BALDAT 簇表** ✓（本版本消息不在经典 BALM 表——SLG1 展示不受影响）；错误路径调用同样留痕
+- [ ] **GUI 手工项**：SLG0 ✅；SAAB 建 `ZDYN_CONTROL` + 激活变式（**设计修正：一个组，入口用 SUBKEY 'WRITE'/'QUERY'/'RUN' 区分——LOG-POINT ID 即组名**；点击级操作单见 DEV_ENVIRONMENT §5）→ 完成后补 LOG-POINT 语句；STAUTHTRACE 实测 S_RFC（交互式：用户开跟踪 → agent 触发调用 → 用户分析）；SUIM 复核授权组（派生值 '00' 已自动确认）
 - DoD：自动化冒烟矩阵全过 ✓（错误路径 + 成功路径 + 行级收集回流 + 中文翻译齐）；GUI 手工项待执行后补验 SLG1/STAUTHTRACE
 
 ## 4. 测试矩阵

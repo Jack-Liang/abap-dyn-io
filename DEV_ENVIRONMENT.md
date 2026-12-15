@@ -76,13 +76,34 @@ a4h（ABAP Platform 816，dev client）
 
 ## 5. GUI 手工项（sap-for-agents 不覆盖，部署/验证时进系统操作）
 
-| 事务码 | 内容 | 计划位置 |
-|---|---|---|
-| SAAB | 检查点组 `ZDYN_CONTROL` 创建（LOG-POINT ID：WRITE_REQ / QUERY_REQ / RUN_REQ）+ 激活变式（默认 OFF）。**ACID 对象无 API**（abapGit 不支持 ACID、无 RFC/ADT 通道，2026-12-14 实测） | 阶段 1 创建（手工）；阶段 6 部署清单变式 |
-| SE54 | `ZDYN_TAB_RULES` SM30 维护对话框生成（TOBJ 维护对象已随包传输；abapGit/OBJ_GENERATE 只登记维护对象，**不生成对话框**——`VIEW_MAINTENANCE_CALL` 的 GENERATE_MAINT_TOOL_IF_MISSING 为部署期备选） | 阶段 6 部署清单 |
-| SLG0 | 日志对象 `ZDYN`（BAL 审计用） | 阶段 6 部署清单 |
-| STAUTHTRACE | `S_RFC` 实测（USOBX 挂 FM 名、校验用函数组名的确认） | 阶段 8 |
-| SUIM | 规则表授权组派生值复核 | 阶段 8 |
+| 事务码 | 内容 | 计划位置 | 状态 |
+|---|---|---|---|
+| SLG0 | 日志对象 `ZDYN` + 子对象 `TOOL` | 阶段 6 部署清单 | ✅ 2026-12-15 已建；BAL 审计端到端验证通过（见下） |
+| SAAB | 检查点组 `ZDYN_CONTROL` + 激活变式（默认 OFF）。**ACID 对象无 API**（abapGit 不支持 ACID、无 RFC/ADT 通道，2026-12-14 实测） | 阶段 8 收尾 | ⬜ 操作单见下 |
+| STAUTHTRACE | `S_RFC` 实测（USOBX 挂 FM 名、校验用函数组名的确认） | 阶段 8 | ⬜ 操作单见下（与 agent 交互式配合） |
+| SUIM | 规则表授权组派生值复核 | 阶段 8 | ⬜ 操作单见下（派生值 '00' 已自动可查） |
+| SE54 | `ZDYN_TAB_RULES` SM30 维护对话框生成（TOBJ 维护对象已随包传输；abapGit/OBJ_GENERATE 只登记维护对象，**不生成对话框**——`VIEW_MAINTENANCE_CALL` 的 GENERATE_MAINT_TOOL_IF_MISSING 为部署期备选） | 部署期 | ⬜ |
+
+### 阶段 8 手工项操作单（2026-12-15，点击级步骤）
+
+**① SLG0 —— 已完成并验证**：`ZDYN`/`TOOL` 建立后端到端实测：FM 调用 → 信封 `LOG_ID`（BALOGNR）回传 ✓ → BALHDR 头落库（obj=ZDYN/TOOL，extnumber=调用摘要，user=DEVELOPER）✓ → 消息数据按 LOG_HANDLE 压缩落 **BALDAT 簇表** ✓（注意：本版本消息**不在经典 BALM 表**——BALM 全空，按 LOGNUMBER 查消息查不到；SLG1 展示不受影响）。错误路径的调用同样留痕。
+
+**② SAAB —— 检查点组与激活变式**（LOG-POINT ID 即检查点组名；三个入口在代码里用 SUBKEY 区分，无需建三个组）：
+1. 事务码 `SAAB` → 输入 `ZDYN_CONTROL` → 点"创建"→ 短文本 `abap-dyn-io LOG-POINT control` → 保存时挂传输请求（可传输对象，建议 A4HK900216）。
+2. 组维护屏三项行为（ASSERT / LOG-POINT / BREAK-POINT）保持默认（LOG-POINT 默认不记录 = 默认 OFF，符合安全红线 §5.6）。
+3. 建**激活变式**：菜单"创建激活变式" → 变式名 `ZDYN_DEFAULT` → LOG-POINT 行为选 **日志（Log）** → 有效期/用户默认（全部用户）→ 保存。**平时不激活变式 = OFF；要留痕时回 SAAB 激活**。
+4. 建好告知 agent：补三个编排器入口的 `LOG-POINT ID zdyn_control SUBKEY 'WRITE'/'QUERY'/'RUN' FIELDS ...` 语句并回归（编译期依赖此组存在）。
+
+**③ STAUTHTRACE —— S_RFC 实测**（与 agent 交互式配合）：
+1. 事务码 `STAUTHTRACE` → 点 **"On"** → 选"All System"或本应用服务器 → 确定。
+2. 告知 agent"跟踪已开"，agent 立即经 RFC 调一次 `ZFM_DYN_TABLE_QUERY`（触发 S_RFC 检查）。
+3. 回 STAUTHTRACE 点 **"Off"** → 读取/分析跟踪 → 用户填 `DEVELOPER` → 执行。
+4. 结果看 `S_RFC` 行返回码 **RC=0** 且校验对象为函数组 `ZAI_DYN`；顺带核对 `S_TABU_DIS`。看完可删跟踪文件。
+
+**④ SUIM —— 规则表授权组复核**：
+1. 派生值已自动确认：`ZDYN_TAB_RULES` 的 DD02L-AUTHCLASS = `'00'`（交付类别派生默认值）。
+2. SUIM → 角色 → 按授权对象值查角色 → 授权对象 `S_TABU_DIS`、字段 `DICBERCLS`=`'00'`（分别查 `ACTVT`='02'/'03'）→ 执行 → 得到能读写授权组 00 的角色清单。
+3. 评估：这些角色的用户都能经工具读写同授权组全部表——若面过大，把 AUTHCLASS 改专用值并同步角色。
 
 ## 6. 环境前提与授权
 
